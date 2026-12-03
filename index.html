@@ -1,0 +1,2035 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PS AI Solution - Client Review Engine</title>
+  
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+            },
+            surface: {
+              900: '#0b0f19',
+              800: '#111827',
+              700: '#1f2937',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Canvas Confetti CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+  <!-- QRCode.js Library -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+    body {
+      font-family: 'Inter', sans-serif;
+    }
+    .custom-scrollbar::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background: #374151;
+      border-radius: 9999px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-track {
+      background: #111827;
+    }
+    @media print {
+      body * {
+        visibility: hidden;
+      }
+      #printable-artboard, #printable-artboard * {
+        visibility: visible;
+      }
+      #printable-artboard {
+        position: fixed;
+        left: 50%;
+        top: 50%;
+        transform: translate(-50%, -50%);
+        box-shadow: none;
+        border: 2px solid #000;
+      }
+    }
+  </style>
+</head>
+<body class="bg-surface-900 text-slate-100 min-h-screen flex flex-col selection:bg-indigo-500 selection:text-white">
+
+  <!-- ==================== IN-APP PREVIEW BANNER (PREVIEW ONLY) ==================== -->
+  <div id="preview-mode-banner" class="hidden bg-indigo-950/95 border-b border-indigo-500/40 px-4 py-2 flex items-center justify-between text-xs sticky top-0 z-[60] backdrop-blur">
+    <div class="flex items-center gap-2 text-indigo-200">
+      <i data-lucide="eye" class="w-4 h-4 text-emerald-400"></i>
+      <span id="preview-mode-banner-text">Previewing Business Portal</span>
+    </div>
+    <button type="button" onclick="exitPreviewMode()" class="px-3 py-1 bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg text-xs font-semibold flex items-center gap-1 transition">
+      <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
+      <span id="preview-mode-exit-label">Back to Agency Hub</span>
+    </button>
+  </div>
+
+  <!-- ==================== HEADER ==================== -->
+  <header id="main-header" class="border-b border-slate-800 bg-surface-900/95 backdrop-blur sticky top-0 z-50 transition-all">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      
+      <!-- Brand & Hub Badge -->
+      <div class="flex items-center gap-3">
+        <div class="h-10 w-10 rounded-xl bg-gradient-to-tr from-indigo-600 via-indigo-500 to-emerald-400 flex items-center justify-center shadow-lg shadow-indigo-500/20">
+          <i data-lucide="layers" class="w-5 h-5 text-white"></i>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="font-bold text-base sm:text-lg tracking-tight text-white">PS AI Solution</span>
+            <span id="role-badge" class="text-[10px] uppercase font-bold px-2 py-0.5 rounded-full bg-indigo-500/10 text-indigo-300 border border-indigo-500/20">
+              Agency Master Hub
+            </span>
+          </div>
+          <p id="portal-subtext" class="text-[11px] text-slate-400">Multi-Client Autonomous Review Engine</p>
+        </div>
+      </div>
+
+      <!-- Agency-Only Client Selector -->
+      <div id="agency-client-selector-box" class="flex items-center gap-2 bg-slate-800/90 px-3 py-1.5 rounded-xl border border-indigo-500/40 shadow-inner">
+        <div class="flex items-center gap-1.5 text-indigo-400">
+          <i data-lucide="store" class="w-4 h-4"></i>
+          <span class="text-[10px] uppercase font-bold tracking-wider text-slate-300">Client:</span>
+        </div>
+        <select id="global-client-select" onchange="switchClient(this.value)" 
+          class="bg-slate-900 border border-slate-700 text-xs font-bold text-emerald-300 rounded-lg px-2.5 py-1 focus:outline-none cursor-pointer">
+        </select>
+        <button onclick="openNewClientModal()" title="Add New Client" class="px-2.5 py-1 bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg text-xs font-semibold flex items-center gap-1 transition shadow">
+          <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i>
+          <span class="hidden sm:inline">Add Client</span>
+        </button>
+      </div>
+
+      <!-- Navigation Tabs -->
+      <nav id="main-nav-bar" class="flex items-center bg-slate-800/80 p-1 rounded-xl border border-slate-700/60">
+        <button id="nav-admin" onclick="switchTab('admin')" class="tab-btn px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all flex items-center gap-1.5 bg-indigo-600 text-white shadow-md">
+          <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i>
+          <span id="nav-admin-label">Admin Hub</span>
+        </button>
+        <button id="nav-clients" onclick="switchTab('clients')" class="tab-btn px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all flex items-center gap-1.5 text-slate-300 hover:text-white">
+          <i data-lucide="users" class="w-3.5 h-3.5"></i>
+          <span>All Businesses (<span id="clients-count-badge">2</span>)</span>
+        </button>
+        <button id="nav-funnel" onclick="switchTab('funnel')" class="tab-btn px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all flex items-center gap-1.5 text-slate-300 hover:text-white">
+          <i data-lucide="smartphone" class="w-3.5 h-3.5"></i>
+          <span>Customer Funnel</span>
+        </button>
+        <button id="nav-standee" onclick="switchTab('standee')" class="tab-btn px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all flex items-center gap-1.5 text-slate-300 hover:text-white">
+          <i data-lucide="qr-code" class="w-3.5 h-3.5"></i>
+          <span id="nav-standee-label">Owner Handover (QR 1)</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ==================== CUSTOMER-ONLY TOP BAR ==================== -->
+  <div id="customer-mode-bar" class="hidden bg-slate-900/95 border-b border-slate-800/80 px-4 py-3 flex items-center justify-between text-xs sticky top-0 z-50 backdrop-blur">
+    <div class="flex items-center gap-2.5">
+      <div class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></div>
+      <span class="text-slate-300 text-xs font-medium">Welcome to <strong id="customer-mode-biz-name" class="text-white font-bold"></strong></span>
+    </div>
+    <div class="flex items-center gap-1 text-[11px] text-indigo-400 font-semibold bg-indigo-500/10 border border-indigo-500/20 px-2.5 py-1 rounded-full">
+      <i data-lucide="sparkles" class="w-3 h-3 text-emerald-400"></i> Verified Review Portal
+    </div>
+  </div>
+
+  <main class="flex-1 max-w-7xl mx-auto w-full px-4 sm:px-6 py-6">
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-6 right-6 z-50 transform translate-y-20 opacity-0 pointer-events-none transition-all duration-300 flex items-center gap-3 bg-slate-800 border border-slate-700 text-white px-5 py-3 rounded-xl shadow-2xl">
+      <i id="toast-icon" data-lucide="check-circle2" class="w-5 h-5 text-emerald-400"></i>
+      <span id="toast-msg" class="text-sm font-medium text-slate-200">Action Successful!</span>
+    </div>
+
+    <!-- ==================== TAB 1: ADMIN CONTROL HUB ==================== -->
+    <section id="view-admin" class="tab-view block space-y-6">
+      
+      <div class="bg-gradient-to-r from-surface-800 via-indigo-950/40 to-surface-800 border border-slate-800 rounded-2xl p-5 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 shadow-sm">
+        <div class="flex items-center gap-3.5">
+          <div id="active-biz-avatar" class="w-12 h-12 rounded-xl bg-gradient-to-tr from-indigo-500 to-emerald-400 flex items-center justify-center text-white font-extrabold text-xl shadow-md">
+            S
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <h1 id="active-biz-title-display" class="text-lg font-bold text-white tracking-tight">Shankar N Modi Bakers Zone</h1>
+              <span id="active-biz-slug-badge" class="text-[10px] font-mono bg-slate-800 border border-slate-700 px-2 py-0.5 rounded text-indigo-300">
+                slug: modi-bakers
+              </span>
+            </div>
+            <p class="text-xs text-slate-400 flex items-center gap-2 mt-0.5">
+              <span>Category: <strong id="active-biz-cat-display" class="text-slate-300">BAKERY & CAFE</strong></span>
+              <span>•</span>
+              <span class="text-emerald-400 flex items-center gap-1"><i data-lucide="check-circle" class="w-3 h-3"></i> System Active</span>
+            </p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2.5 flex-wrap">
+          <button onclick="switchTab('standee')" class="px-3.5 py-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 transition shadow-lg shadow-indigo-600/25">
+            <i data-lucide="qr-code" class="w-3.5 h-3.5"></i> <span id="btn-admin-qr-action-text">Generate Owner QR (QR 1)</span>
+          </button>
+          <button onclick="previewClientFunnel()" class="px-3.5 py-2 bg-indigo-600/20 hover:bg-indigo-600/30 text-indigo-300 border border-indigo-500/30 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition">
+            <i data-lucide="external-link" class="w-3.5 h-3.5"></i> Customer Funnel
+          </button>
+        </div>
+      </div>
+
+      <!-- Main Config Panels -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        
+        <!-- Active Client Configuration Form -->
+        <div class="lg:col-span-7 bg-surface-800/80 border border-slate-800 rounded-2xl p-5 sm:p-6 space-y-5">
+          <div class="flex items-center justify-between pb-3 border-b border-slate-700/60">
+            <div>
+              <h2 class="text-base font-semibold text-white flex items-center gap-2">
+                <i data-lucide="settings" class="w-4 h-4 text-indigo-400"></i>
+                Business Details & Target Google Link
+              </h2>
+              <p class="text-xs text-slate-400">Settings update customer standees and review funnels immediately.</p>
+            </div>
+            <button onclick="saveCurrentClient()" class="text-xs text-emerald-400 bg-emerald-500/10 hover:bg-emerald-500/20 px-3 py-1.5 rounded-lg border border-emerald-500/30 font-semibold flex items-center gap-1 transition">
+              <i data-lucide="save" class="w-3.5 h-3.5"></i> Save Changes
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-medium text-slate-300 mb-1.5">Business Name</label>
+              <input type="text" id="admin-biz-name" oninput="handleClientFieldEdit()" 
+                class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:ring-2 focus:ring-indigo-500 transition" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-medium text-slate-300 mb-1.5">Business Slug / ID</label>
+              <input type="text" id="admin-biz-slug" readonly
+                class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-sm font-mono text-slate-400 cursor-not-allowed" />
+              <p class="text-[10px] text-slate-400 mt-1">Unique Identifier: <code><span id="slug-preview">modi-bakers</span></code></p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-medium text-slate-300 mb-1.5">Business Category</label>
+              <select id="admin-category" onchange="handleCategoryChange()" 
+                class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:ring-2 focus:ring-indigo-500 transition">
+                <option value="bakery">Bakery, Cafe & Desserts</option>
+                <option value="restaurant">Restaurant & Fine Dining</option>
+                <option value="gym">Gym, Fitness & Workout</option>
+                <option value="salon">Salon, Spa & Beauty Care</option>
+                <option value="clinic">Clinic & Healthcare</option>
+                <option value="retail">Retail Store & Supermarket</option>
+                <option value="hospitality">Hospitality & Travel</option>
+                <option value="education">Education & Coaching</option>
+                <option value="realestate">Real Estate & Property</option>
+                <option value="professional">Professional Services</option>
+                <option value="events">Events & Entertainment</option>
+                <option value="petcare">Pet Care</option>
+                <option value="custom">✏️ Enter Custom Category...</option>
+              </select>
+              <div id="admin-custom-cat-box" class="hidden mt-2">
+                <input type="text" id="admin-custom-cat-input" oninput="handleCustomCategoryInput()" placeholder="Type custom category (e.g. Yoga Studio, Car Spa)..."
+                  class="w-full bg-slate-950 border border-indigo-500/50 rounded-xl px-3.5 py-2 text-xs text-indigo-300 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-medium text-slate-300 mb-1.5">Owner Gmail (Alerts Destination)</label>
+              <div class="relative">
+                <input type="email" id="admin-owner-email" oninput="handleClientFieldEdit()"
+                  placeholder="owner@gmail.com"
+                  class="w-full bg-slate-900 border border-slate-700 rounded-xl pl-9 pr-3.5 py-2.5 text-xs sm:text-sm text-white focus:outline-none focus:ring-2 focus:ring-indigo-500 transition" />
+                <i data-lucide="mail" class="w-4 h-4 text-slate-400 absolute left-3 top-3"></i>
+              </div>
+            </div>
+          </div>
+
+          <!-- Web3Forms Key (Client's Own Quota) -->
+          <div class="bg-slate-900/60 p-3 rounded-xl border border-slate-800 space-y-1">
+            <div class="flex items-center justify-between">
+              <label class="text-[11px] font-semibold text-slate-300 flex items-center gap-1.5">
+                <i data-lucide="zap" class="w-3.5 h-3.5 text-amber-400"></i> Client Web3Forms API Key (Instant Silent Gmail)
+              </label>
+              <a href="https://web3forms.com" target="_blank" class="text-[10px] text-indigo-400 hover:underline">Get Free Key (30s)</a>
+            </div>
+            <input type="text" id="admin-web3-key" oninput="handleClientFieldEdit()" placeholder="Enter client's Web3Forms access_key (e.g. 8xxxxxxx-xxxx-...)"
+              class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-indigo-300 font-mono focus:outline-none focus:ring-1 focus:ring-indigo-500" />
+            <p class="text-[10px] text-slate-400">Jab yahan key dali hogi, complaint direct background se bina kisi pop-up ke Gmail par deliver ho jayegi.</p>
+          </div>
+
+          <!-- Target Google Review Link -->
+          <div>
+            <div class="flex items-center justify-between mb-1.5">
+              <label class="block text-xs font-medium text-slate-300">Target Google Review Submission Link *</label>
+              <button type="button" onclick="testActiveGoogleUrl()" class="text-[11px] text-emerald-400 hover:underline flex items-center gap-1 font-semibold">
+                <i data-lucide="external-link" class="w-3 h-3"></i> Test Link
+              </button>
+            </div>
+            <div class="relative">
+              <input type="url" id="admin-google-url" oninput="handleClientFieldEdit()" onchange="saveCurrentClient()"
+                placeholder="https://g.page/r/.../review or https://search.google.com/local/writereview?placeid=..."
+                class="w-full bg-slate-900 border border-slate-700 rounded-xl pl-9 pr-3.5 py-2.5 text-xs sm:text-sm text-white focus:outline-none focus:ring-2 focus:ring-indigo-500 transition font-mono" />
+              <i data-lucide="link-2" class="w-4 h-4 text-slate-400 absolute left-3 top-3"></i>
+            </div>
+          </div>
+
+          <!-- Negative Review Shield Toggle -->
+          <div class="bg-slate-900/90 rounded-xl p-4 border border-slate-800 flex items-center justify-between gap-4">
+            <div class="space-y-0.5">
+              <div class="flex items-center gap-2">
+                <span class="text-sm font-semibold text-white">Smart Negative Shield</span>
+                <span class="text-[10px] bg-emerald-500/10 text-emerald-400 px-2 py-0.5 rounded-full font-medium">Active</span>
+              </div>
+              <p class="text-xs text-slate-400">4-5 Stars Google par jayenge. 1-3 Stars safely private inbox mein rukenge.</p>
+            </div>
+            <label class="relative inline-flex items-center cursor-pointer">
+              <input type="checkbox" id="admin-shield-toggle" checked onchange="handleClientFieldEdit()" class="sr-only peer">
+              <div class="w-12 h-6 bg-slate-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-emerald-500"></div>
+            </label>
+          </div>
+
+          <!-- Highlight Chips Manager -->
+          <div class="space-y-2">
+            <label class="block text-xs font-medium text-slate-300">Feature Highlight Chips</label>
+            <div id="tags-container" class="flex flex-wrap gap-2 pt-1"></div>
+            <div class="flex gap-2 pt-2">
+              <input type="text" id="new-tag-input" placeholder="Add custom tag (e.g. 'Certified Trainers')..." 
+                class="flex-1 bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2 text-xs text-white focus:outline-none focus:ring-2 focus:ring-indigo-500" 
+                onkeypress="if(event.key === 'Enter') addCustomTag()"/>
+              <button onclick="addCustomTag()" class="bg-slate-700 hover:bg-slate-600 text-white px-3.5 py-2 rounded-xl text-xs font-medium transition flex items-center gap-1.5">
+                <i data-lucide="plus" class="w-3.5 h-3.5"></i> Add
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Shielded Complaints Inbox for THIS Client -->
+        <div class="lg:col-span-5 bg-surface-800/80 border border-slate-800 rounded-2xl p-5 sm:p-6 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between pb-3 border-b border-slate-700/60 mb-4">
+              <div>
+                <h2 class="text-base font-semibold text-white flex items-center gap-2">
+                  <i data-lucide="inbox" class="w-4 h-4 text-amber-400"></i>
+                  Shielded Complaints
+                </h2>
+                <p class="text-xs text-slate-400">Private negative feedback logged by customers.</p>
+              </div>
+              <span id="shielded-count-badge" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-amber-500/10 text-amber-300 border border-amber-500/20">
+                0 Pending
+              </span>
+            </div>
+
+            <!-- Complaints List -->
+            <div id="complaints-list" class="space-y-3 max-h-[380px] overflow-y-auto custom-scrollbar pr-1"></div>
+          </div>
+
+          <div class="mt-4 pt-3 border-t border-slate-800 text-center text-xs text-slate-400">
+            Alerts routed to: <span class="text-slate-200 font-medium" id="complaint-inbox-email-label">owner@gmail.com</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: BUSINESS DIRECTORY (AGENCY ONLY) ==================== -->
+    <section id="view-clients" class="tab-view hidden space-y-6">
+      <div class="bg-surface-800/90 border border-slate-800 rounded-2xl p-6">
+        <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pb-5 border-b border-slate-700/60">
+          <div>
+            <h2 class="text-lg font-bold text-white flex items-center gap-2">
+              <i data-lucide="building-2" class="w-5 h-5 text-indigo-400"></i>
+              Registered Business Clients
+            </h2>
+            <p class="text-xs text-slate-400 mt-0.5">Manage business accounts or generate individual Owner Handover QR codes.</p>
+          </div>
+          <button onclick="openNewClientModal()" class="px-4 py-2.5 bg-gradient-to-r from-indigo-600 to-indigo-500 hover:from-indigo-500 hover:to-indigo-600 text-white rounded-xl text-xs font-bold transition shadow-lg shadow-indigo-600/30 flex items-center gap-2">
+            <i data-lucide="plus-circle" class="w-4 h-4"></i> Add New Business Client
+          </button>
+        </div>
+
+        <div id="clients-cards-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 pt-6"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: CUSTOMER REVIEW FUNNEL ==================== -->
+    <section id="view-funnel" class="tab-view hidden">
+      <div class="max-w-md mx-auto">
+        
+        <div class="bg-surface-800 border-4 border-slate-700/80 rounded-[2.5rem] shadow-2xl p-5 sm:p-6 relative overflow-hidden">
+          
+          <div class="w-28 h-4 bg-slate-900 rounded-full mx-auto mb-5 flex items-center justify-center">
+            <div class="w-10 h-1 bg-slate-700 rounded-full"></div>
+          </div>
+
+          <div class="text-center space-y-1 mb-5">
+            <div id="funnel-avatar-initial" class="w-16 h-16 rounded-2xl bg-gradient-to-tr from-indigo-500 to-emerald-400 mx-auto flex items-center justify-center text-white text-2xl font-black shadow-lg shadow-indigo-500/20 mb-2">
+              S
+            </div>
+            <h3 id="funnel-biz-title" class="text-lg font-bold text-white tracking-tight">Shankar N Modi Bakers Zone</h3>
+            <p class="text-xs text-slate-400 flex items-center justify-center gap-1">
+              <i data-lucide="check-check" class="w-3.5 h-3.5 text-emerald-400"></i> Verified Customer Feedback Portal
+            </p>
+          </div>
+
+          <!-- Rating Selector -->
+          <div class="bg-slate-900/90 rounded-2xl p-4 border border-slate-800/80 text-center mb-5">
+            <p class="text-xs font-semibold text-slate-300 uppercase tracking-wider mb-2">How was your visit today?</p>
+            
+            <div class="flex items-center justify-center gap-2 py-1" id="funnel-stars-container">
+              <button onclick="selectStar(1)" class="star-btn p-1 transition-transform hover:scale-125 focus:outline-none" data-val="1">
+                <i data-lucide="star" class="w-8 h-8 text-amber-400 fill-amber-400"></i>
+              </button>
+              <button onclick="selectStar(2)" class="star-btn p-1 transition-transform hover:scale-125 focus:outline-none" data-val="2">
+                <i data-lucide="star" class="w-8 h-8 text-amber-400 fill-amber-400"></i>
+              </button>
+              <button onclick="selectStar(3)" class="star-btn p-1 transition-transform hover:scale-125 focus:outline-none" data-val="3">
+                <i data-lucide="star" class="w-8 h-8 text-amber-400 fill-amber-400"></i>
+              </button>
+              <button onclick="selectStar(4)" class="star-btn p-1 transition-transform hover:scale-125 focus:outline-none" data-val="4">
+                <i data-lucide="star" class="w-8 h-8 text-amber-400 fill-amber-400"></i>
+              </button>
+              <button onclick="selectStar(5)" class="star-btn p-1 transition-transform hover:scale-125 focus:outline-none" data-val="5">
+                <i data-lucide="star" class="w-8 h-8 text-amber-400 fill-amber-400"></i>
+              </button>
+            </div>
+            <p id="funnel-star-label" class="text-xs font-semibold text-emerald-400 mt-2">5.0 - Exceptional Experience!</p>
+          </div>
+
+          <!-- POSITIVE FLOW (4-5 Stars) -->
+          <div id="flow-positive" class="space-y-4">
+            <div>
+              <span class="text-xs font-medium text-slate-300 mb-2 block">What stood out most?</span>
+              <div id="funnel-chips-selection" class="flex flex-wrap gap-1.5"></div>
+            </div>
+
+            <!-- Language and Style Selector -->
+            <div class="flex items-center justify-between bg-slate-900/60 p-1.5 rounded-xl border border-slate-800">
+              <span class="text-[11px] text-slate-400 pl-2">Review Language:</span>
+              <div class="flex gap-1">
+                <button onclick="setLang('hinglish')" id="lang-hinglish" class="px-2.5 py-1 text-xs rounded-lg font-medium bg-indigo-600 text-white">Hinglish</button>
+                <button onclick="setLang('english')" id="lang-english" class="px-2.5 py-1 text-xs rounded-lg font-medium text-slate-400 hover:text-white">English</button>
+                <button onclick="setLang('hindi')" id="lang-hindi" class="px-2.5 py-1 text-xs rounded-lg font-medium text-slate-400 hover:text-white">Hindi</button>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between bg-slate-900/60 p-1.5 rounded-xl border border-slate-800 text-[11px]">
+              <span class="text-slate-400 pl-2">Tone:</span>
+              <div class="flex gap-1">
+                <button onclick="setReviewTone('enthusiastic')" id="tone-enthusiastic" class="px-2 py-0.5 rounded-lg font-medium bg-indigo-600 text-white">Lively</button>
+                <button onclick="setReviewTone('concise')" id="tone-concise" class="px-2 py-0.5 rounded-lg font-medium text-slate-400 hover:text-white">Short</button>
+                <button onclick="setReviewTone('family')" id="tone-family" class="px-2 py-0.5 rounded-lg font-medium text-slate-400 hover:text-white">Family</button>
+              </div>
+            </div>
+
+            <div class="space-y-1">
+              <label class="text-[11px] font-medium text-slate-400">Add custom details (optional):</label>
+              <input type="text" id="funnel-custom-note" oninput="generateAIDrafts()" placeholder="e.g. 'Workout floor is super clean'..." 
+                class="w-full bg-slate-900/90 border border-slate-700/80 rounded-xl px-3 py-1.5 text-xs text-white focus:outline-none focus:ring-1 focus:ring-indigo-500 placeholder-slate-500" />
+            </div>
+
+            <button type="button" onclick="generateAIDrafts(true)" id="btn-generate-ai" 
+              class="w-full py-3 px-4 rounded-xl font-bold text-sm bg-gradient-to-r from-indigo-500 via-indigo-600 to-emerald-500 hover:from-indigo-600 hover:to-emerald-600 active:scale-[0.98] text-white shadow-lg shadow-indigo-500/25 transition-all flex items-center justify-center gap-2">
+              <i id="refresh-ai-icon" data-lucide="refresh-cw" class="w-4 h-4 transition-transform duration-300"></i>
+              <span>Refresh AI Reviews</span>
+            </button>
+
+            <!-- AI Draft Cards -->
+            <div id="ai-cards-container" class="space-y-2.5 pt-1"></div>
+
+            <!-- Direct Fallback Link -->
+            <div class="text-center pt-2">
+              <button onclick="openDirectGoogle()" class="text-[11px] text-slate-400 hover:text-indigo-300 underline transition flex items-center justify-center gap-1 mx-auto">
+                <span>Write your own review? Open Google directly</span>
+                <i data-lucide="external-link" class="w-3 h-3"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- NEGATIVE FLOW (1-3 Stars Shielded Private Form) -->
+          <div id="flow-negative" class="hidden space-y-4">
+            <div class="bg-amber-500/10 border border-amber-500/30 rounded-2xl p-4 text-left space-y-1.5">
+              <div class="flex items-center gap-2 text-amber-300 font-semibold text-xs">
+                <i data-lucide="shield-check" class="w-4 h-4 text-amber-400"></i>
+                <span>Private Owner Escalation Desk</span>
+              </div>
+              <p class="text-xs text-slate-300 leading-relaxed">
+                We are sorry for your experience. Please share what went wrong—this message goes directly to the owner so we can resolve it immediately.
+              </p>
+            </div>
+
+            <form id="private-complaint-form" onsubmit="handlePrivateComplaint(event)" class="space-y-3 text-left">
+              <div>
+                <label class="block text-xs font-medium text-slate-300 mb-1">Your Name</label>
+                <input type="text" id="comp-name" required placeholder="e.g. Rahul Sharma"
+                  class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2 text-xs text-white focus:outline-none focus:ring-2 focus:ring-amber-500" />
+              </div>
+
+              <div>
+                <label class="block text-xs font-medium text-slate-300 mb-1">Mobile / WhatsApp Number</label>
+                <input type="tel" id="comp-phone" required placeholder="e.g. 9876543210"
+                  class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2 text-xs text-white focus:outline-none focus:ring-2 focus:ring-amber-500" />
+              </div>
+
+              <div>
+                <label class="block text-xs font-medium text-slate-300 mb-1">How can we improve?</label>
+                <textarea id="comp-text" required rows="3" placeholder="Tell us about the issue..."
+                  class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2 text-xs text-white focus:outline-none focus:ring-2 focus:ring-amber-500"></textarea>
+              </div>
+
+              <div class="flex items-center gap-2 p-2 bg-slate-900/60 rounded-xl border border-slate-800 text-[11px] text-slate-400">
+                <i data-lucide="shield-alert" class="w-4 h-4 text-emerald-400 flex-shrink-0"></i>
+                <span>Direct notification sent securely to management</span>
+              </div>
+
+              <button type="submit" id="btn-submit-complaint"
+                class="w-full py-3 px-4 rounded-xl font-bold text-xs bg-gradient-to-r from-amber-600 to-amber-500 hover:from-amber-500 hover:to-amber-600 text-white shadow-lg shadow-amber-600/20 transition flex items-center justify-center gap-2">
+                <i data-lucide="send" class="w-4 h-4"></i> <span id="submit-complaint-label">Submit to Business Owner</span>
+              </button>
+            </form>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: DUAL-ROLE QR ENGINE ==================== -->
+    <section id="view-standee" class="tab-view hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        
+        <div class="lg:col-span-5 bg-surface-800/80 border border-slate-800 rounded-2xl p-5 sm:p-6 space-y-4">
+          <div class="pb-3 border-b border-slate-700/60">
+            <h2 id="standee-panel-title" class="text-base font-semibold text-white flex items-center gap-2">
+              <i data-lucide="key" class="w-4 h-4 text-indigo-400"></i>
+              Owner Handover Access QR (QR 1)
+            </h2>
+            <p id="standee-panel-desc" class="text-xs text-slate-400">
+              Give this QR or link to the business owner. When scanned, it opens only their portal without agency settings.
+            </p>
+          </div>
+
+          <div class="bg-indigo-950/40 border border-indigo-500/40 rounded-xl p-3.5 space-y-2">
+            <div class="flex items-center justify-between">
+              <span id="standee-target-badge-title" class="text-xs font-bold text-indigo-300 flex items-center gap-1.5">
+                <i data-lucide="shield-check" class="w-4 h-4 text-emerald-400"></i> Owner Handover Link (QR 1)
+              </span>
+              <span id="standee-target-badge-sub" class="text-[10px] text-indigo-400 bg-indigo-500/10 px-2 py-0.5 rounded border border-indigo-500/20 font-mono font-bold">Owner Access Only</span>
+            </div>
+            
+            <div class="bg-slate-900 border border-slate-800 rounded-lg p-2.5 font-mono text-xs text-emerald-300 break-all select-all font-semibold" id="dynamic-full-encoded-url"></div>
+            
+            <div class="grid grid-cols-2 gap-2 pt-1">
+              <button onclick="testCurrentActiveQR()" class="py-2 bg-indigo-600 hover:bg-indigo-500 text-white text-xs rounded-lg font-semibold flex items-center justify-center gap-1.5 transition shadow">
+                <i data-lucide="external-link" class="w-3.5 h-3.5"></i> <span id="btn-test-qr-label">Test View</span>
+              </button>
+              <button onclick="downloadHDQRCodePNG()" class="py-2 bg-emerald-600 hover:bg-emerald-500 text-white text-xs rounded-lg font-semibold flex items-center justify-center gap-1.5 transition shadow">
+                <i data-lucide="download" class="w-3.5 h-3.5"></i> Save QR Image
+              </button>
+            </div>
+          </div>
+
+          <div class="space-y-3">
+            <div>
+              <label class="block text-xs font-medium text-slate-300 mb-1">Headline / Call to Action</label>
+              <input type="text" id="standee-cta-input" value="Scan to Access Business Portal" oninput="updateStandeeLive()"
+                class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2 text-xs text-white focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-medium text-slate-300 mb-1">Sub-headline</label>
+              <input type="text" id="standee-sub-input" value="Private dashboard access" oninput="updateStandeeLive()"
+                class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2 text-xs text-white focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-medium text-slate-300 mb-1">Footer / Counter / ID</label>
+              <input type="text" id="standee-footer-input" value="Powered by PS AI Solution" oninput="updateStandeeLive()"
+                class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2 text-xs text-white focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            </div>
+          </div>
+
+          <div class="pt-2 flex flex-col sm:flex-row gap-2.5">
+            <button onclick="downloadStandeePDF()" class="flex-1 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white font-medium text-xs rounded-xl flex items-center justify-center gap-1.5 transition shadow-lg shadow-indigo-600/25">
+              <i data-lucide="printer" class="w-3.5 h-3.5"></i> Print Standee (PDF)
+            </button>
+            <button onclick="copyCurrentActiveLink()" class="py-2.5 px-3.5 bg-slate-900 hover:bg-slate-750 text-slate-300 border border-slate-700 text-xs font-medium rounded-xl flex items-center justify-center gap-1.5 transition">
+              <i data-lucide="copy" class="w-3.5 h-3.5"></i> Copy Link
+            </button>
+          </div>
+        </div>
+
+        <div class="lg:col-span-7 flex justify-center">
+          <div id="printable-artboard" class="w-full max-w-sm rounded-[2rem] border-4 border-slate-700 p-7 text-center shadow-2xl relative transition-all" style="background: linear-gradient(135deg, #1e1b4b 0%, #0f172a 100%);">
+            
+            <div id="standee-badge-top" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 backdrop-blur border border-white/20 text-white text-[11px] font-semibold mb-3">
+              <i data-lucide="shield-check" class="w-3 h-3 text-indigo-400"></i> OFFICIAL CLIENT HANDOVER
+            </div>
+
+            <div class="flex justify-center gap-1 text-amber-400 mb-2">
+              <i data-lucide="star" class="w-5 h-5 fill-amber-400"></i>
+              <i data-lucide="star" class="w-5 h-5 fill-amber-400"></i>
+              <i data-lucide="star" class="w-5 h-5 fill-amber-400"></i>
+              <i data-lucide="star" class="w-5 h-5 fill-amber-400"></i>
+              <i data-lucide="star" class="w-5 h-5 fill-amber-400"></i>
+            </div>
+
+            <h3 id="standee-preview-biz" class="text-xl font-black text-white tracking-tight mb-1">Shankar N Modi Bakers Zone</h3>
+            <p id="standee-preview-sub" class="text-xs text-indigo-200/90 mb-5 max-w-[260px] mx-auto">Private dashboard access for Shankar N Modi Bakers Zone</p>
+
+            <div class="bg-white rounded-3xl p-5 shadow-2xl inline-block border-4 border-white cursor-pointer transition transform hover:scale-[1.02]" onclick="testCurrentActiveQR()" title="Click to test QR destination">
+              <div id="real-qrcode-container" class="w-[210px] h-[210px] mx-auto flex items-center justify-center bg-white"></div>
+            </div>
+
+            <div class="mt-4 space-y-1">
+              <h4 id="standee-preview-cta" class="text-sm font-bold text-white tracking-wide">Scan to Access Business Portal</h4>
+              <p id="standee-preview-help" class="text-[11px] text-slate-300">Point your camera to open your business dashboard</p>
+            </div>
+
+            <div id="standee-steps-row" class="mt-4 pt-3 border-t border-white/10 flex items-center justify-between text-[10px] text-slate-300">
+              <span class="flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> 1. Scan QR</span>
+              <span class="flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-indigo-400"></span> 2. Open Hub</span>
+              <span class="flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span> 3. Get Standee</span>
+            </div>
+
+            <div id="standee-preview-footer" class="text-[10px] text-slate-400 mt-2 font-mono">
+              Powered by PS AI Solution
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== MODAL: ADD NEW BUSINESS CLIENT ==================== -->
+  <div id="new-client-modal" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm hidden flex items-center justify-center p-4">
+    <div class="bg-surface-800 border border-slate-700 w-full max-w-lg rounded-2xl p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-700">
+        <div class="flex items-center gap-2 text-white font-bold text-base">
+          <i data-lucide="plus-circle" class="w-5 h-5 text-indigo-400"></i>
+          <span>Add New Business Client</span>
+        </div>
+        <button onclick="closeNewClientModal()" class="text-slate-400 hover:text-white">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <form onsubmit="handleCreateClientSubmit(event)" class="space-y-3.5">
+        <div>
+          <label class="block text-xs font-medium text-slate-300 mb-1">Business Name *</label>
+          <input type="text" id="modal-biz-name" required placeholder="e.g. Iron Fitness Gym" 
+            oninput="autoGenerateSlug(this.value)"
+            class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-slate-300 mb-1">Unique Slug (ID) *</label>
+            <input type="text" id="modal-biz-slug" required placeholder="iron-fitness-gym"
+              class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-xs font-mono text-indigo-300 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-medium text-slate-300 mb-1">Business Category</label>
+            <select id="modal-biz-cat" onchange="toggleModalCustomCat(this.value)" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="gym">Gym & Fitness</option>
+              <option value="bakery">Bakery & Cafe</option>
+              <option value="restaurant">Restaurant & Dining</option>
+              <option value="salon">Salon & Spa</option>
+              <option value="clinic">Clinic & Healthcare</option>
+              <option value="retail">Retail Store</option>
+              <option value="hospitality">Hospitality & Travel</option>
+              <option value="education">Education & Coaching</option>
+              <option value="realestate">Real Estate & Property</option>
+              <option value="professional">Professional Services</option>
+              <option value="events">Events & Entertainment</option>
+              <option value="petcare">Pet Care</option>
+              <option value="custom">✏️ Custom Category...</option>
+            </select>
+            <div id="modal-custom-cat-box" class="hidden mt-1.5">
+              <input type="text" id="modal-custom-cat-input" placeholder="Enter custom category..."
+                class="w-full bg-slate-950 border border-indigo-500/50 rounded-xl px-3 py-1.5 text-xs text-indigo-300 focus:outline-none" />
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-medium text-slate-300 mb-1">Owner Gmail (Alerts Destination) *</label>
+          <input type="email" id="modal-biz-email" required placeholder="gymowner@gmail.com"
+            class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-medium text-slate-300 mb-1">Google Review Link *</label>
+          <input type="url" id="modal-biz-google" required placeholder="https://g.page/r/.../review"
+            class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+
+        <div class="pt-3 flex items-center justify-end gap-2 border-t border-slate-700/80">
+          <button type="button" onclick="closeNewClientModal()" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-xl text-xs font-medium transition">
+            Cancel
+          </button>
+          <button type="submit" class="px-5 py-2 bg-gradient-to-r from-indigo-600 to-indigo-500 hover:from-indigo-500 hover:to-indigo-600 text-white rounded-xl text-xs font-bold transition shadow-lg shadow-indigo-600/30 flex items-center gap-1.5">
+            <i data-lucide="check" class="w-4 h-4"></i> Create Business
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const PRODUCTION_NETLIFY_URL = "https://incandescent-licorice-e4d1cc.netlify.app";
+
+    const CATEGORY_TAGS = {
+      bakery: ["Fresh Pastries", "Polite Staff", "Custom Birthday Cakes", "Clean & Hygienic", "Value for Money", "Crispy Patties"],
+      restaurant: ["Authentic Flavor", "Courteous Hospitality", "Fast Serving", "Super Ambiance", "Family Friendly", "Delicious Food"],
+      gym: ["Modern Equipment", "Certified Trainers", "Clean Workout Floor", "Great Motivation & Vibe", "Spacious Gym", "Personal Attention"],
+      salon: ["Skilled Stylists", "Premium Products", "Relaxing Vibe", "Punctual Service", "Great Haircut", "Polite Team"],
+      clinic: ["Caring Doctors", "Painless Treatment", "Zero Wait Time", "Spotless Hygiene", "Clear Consultation", "Experienced Staff"],
+      retail: ["Wide Variety", "Genuine Prices", "Helpful Staff", "Organized Aisles", "Fast Billing", "Quality Products"],
+      hospitality: ["Clean & Cozy Rooms", "Warm Hospitality", "Smooth Check-in", "Great Location", "Helpful Staff", "Value for Money"],
+      education: ["Experienced Faculty", "Clear Concepts", "Personal Attention", "Result-Oriented", "Supportive Mentors", "Great Study Material"],
+      realestate: ["Transparent Dealing", "Genuine Properties", "Smooth Documentation", "Helpful Advisors", "On-Time Handover", "Trusted Guidance"],
+      professional: ["Expert Advice", "Timely Delivery", "Transparent Pricing", "Responsive Team", "High Professionalism", "Reliable Support"],
+      events: ["Flawless Execution", "Creative Decor", "Great Energy & Vibe", "Punctual Team", "Memorable Experience", "Well Organized"],
+      petcare: ["Gentle & Caring Staff", "Clean & Safe Space", "Happy & Relaxed Pets", "Expert Grooming", "Hygienic Facility", "Loving Attention"],
+      general: ["Top-Notch Quality", "Courteous Staff", "Punctual Service", "Clean & Professional", "Value for Money", "Highly Recommended"]
+    };
+
+    function detectSmartCategory(catStr, bizName = "") {
+      const s = ((catStr || "") + " " + (bizName || "")).toLowerCase();
+      if (s.includes("gym") || s.includes("fit") || s.includes("workout") || s.includes("crossfit") || s.includes("exercise")) return "gym";
+      if (s.includes("bake") || s.includes("cake") || s.includes("pastry") || s.includes("sweet") || s.includes("dessert") || s.includes("bread")) return "bakery";
+      if (s.includes("dine") || s.includes("restau") || s.includes("cafe") || s.includes("food") || s.includes("kitchen")) return "restaurant";
+      if (s.includes("salon") || s.includes("spa") || s.includes("beauty") || s.includes("hair") || s.includes("makeup")) return "salon";
+      if (s.includes("clinic") || s.includes("doctor") || s.includes("hospital") || s.includes("dental") || s.includes("health")) return "clinic";
+      if (s.includes("store") || s.includes("retail") || s.includes("mart") || s.includes("shop") || s.includes("supermarket")) return "retail";
+      if (s.includes("hospitality") || s.includes("travel") || s.includes("hotel") || s.includes("resort") || s.includes("tour") || s.includes("stay")) return "hospitality";
+      if (s.includes("education") || s.includes("coach") || s.includes("tuition") || s.includes("academy") || s.includes("institute") || s.includes("school") || s.includes("class")) return "education";
+      if (s.includes("realestate") || s.includes("real estate") || s.includes("property") || s.includes("builder") || s.includes("realtor") || s.includes("housing")) return "realestate";
+      if (s.includes("professional") || s.includes("consult") || s.includes("legal") || s.includes("tax") || s.includes("agency") || s.includes("account") || s.includes("ca ")) return "professional";
+      if (s.includes("event") || s.includes("entertain") || s.includes("wedding") || s.includes("banquet") || s.includes("party") || s.includes("dj") || s.includes("decor")) return "events";
+      if (s.includes("pet") || s.includes("vet") || s.includes("dog") || s.includes("cat") || s.includes("grooming")) return "petcare";
+      return "general";
+    }
+
+    function getDefaultTagsForCategory(category, bizName = "") {
+      const key = detectSmartCategory(category, bizName);
+      return [...(CATEGORY_TAGS[key] || CATEGORY_TAGS.general)];
+    }
+
+    const DEFAULT_CLIENTS = {
+      "modi-bakers": {
+        id: "modi-bakers",
+        name: "Shankar N Modi Bakers Zone",
+        category: "bakery",
+        email: "owner.modibakers@gmail.com",
+        web3formsKey: "",
+        googleUrl: "",
+        shieldEnabled: true,
+        tags: ["Fresh Pastries", "Polite Staff", "Custom Birthday Cakes", "Clean & Hygienic", "Value for Money", "Crispy Patties"],
+        footer: "Table #1 • Shankar N Modi Bakers",
+        complaints: [
+          { id: 1, name: "Vikas Mehra", phone: "9876543210", rating: 2, text: "Pastry was dry and billing took 15 mins.", time: "2 hours ago" }
+        ]
+      },
+      "rahul-bakers": {
+        id: "rahul-bakers",
+        name: "Rahul Bakers & Confectionery",
+        category: "bakery",
+        email: "rahulbakers@gmail.com",
+        web3formsKey: "",
+        googleUrl: "",
+        shieldEnabled: true,
+        tags: ["Choco Truffle", "Fast Delivery", "Hygienic Kitchen", "Super Soft Bread", "Polite Behavior"],
+        footer: "Counter #1 • Rahul Bakers",
+        complaints: []
+      }
+    };
+
+    function loadClients() {
+      try {
+        const stored = localStorage.getItem('ps_ai_clients_v3');
+        if (stored) {
+          const parsed = JSON.parse(stored);
+          if (Object.keys(parsed).length > 0) return parsed;
+        }
+      } catch (e) { }
+      return DEFAULT_CLIENTS;
+    }
+
+    let clients = loadClients();
+    let currentClientId = "modi-bakers";
+    let isOwnerMode = false;
+    let isCustomerMode = false;
+    let isInAppPreview = false;
+    let previewReturnRole = null;
+
+    let selectedStar = 5;
+    let selectedLang = "hinglish";
+    let selectedTone = "enthusiastic";
+    let currentSelectedTags = [];
+    let draftVariationIndex = 0;
+    let currentGeneratedDrafts = [];
+
+    function saveAllClients() {
+      try {
+        localStorage.setItem('ps_ai_clients_v3', JSON.stringify(clients));
+      } catch (e) { }
+      if (!isOwnerMode) {
+        renderClientsDirectoryGrid();
+      }
+    }
+
+    function getCleanBaseUrl() {
+      try {
+        if (window.location && window.location.origin && window.location.origin.includes('netlify.app')) {
+          return window.location.origin;
+        }
+      } catch (e) {}
+      return PRODUCTION_NETLIFY_URL;
+    }
+
+    function getOwnerHandoverUrl(slug) {
+      const base = getCleanBaseUrl();
+      const s = slug || currentClientId;
+      return `${base}/?owner=${encodeURIComponent(s)}`;
+    }
+
+    function getCustomerDeskUrl(slug) {
+      const base = getCleanBaseUrl();
+      const s = slug || currentClientId;
+      return `${base}/?biz=${encodeURIComponent(s)}`;
+    }
+
+    function getActiveGoogleUrl() {
+      const client = clients[currentClientId];
+      let url = "";
+
+      const inputEl = document.getElementById('admin-google-url');
+      if (inputEl && inputEl.value && inputEl.value.trim().length > 5) {
+        url = inputEl.value.trim();
+      } else if (client && client.googleUrl && client.googleUrl.trim().length > 5) {
+        url = client.googleUrl.trim();
+      }
+
+      if (!url) {
+        const query = encodeURIComponent((client ? client.name : "Local Business") + " write review");
+        return `https://www.google.com/search?q=${query}`;
+      }
+
+      if (!url.startsWith('http://') && !url.startsWith('https://')) {
+        url = 'https://' + url;
+      }
+      return url;
+    }
+
+    function testActiveGoogleUrl() {
+      const url = getActiveGoogleUrl();
+      window.open(url, '_blank');
+      showToast("Opening Google Review Link...", "external-link");
+    }
+
+    function applyRoleModeUI() {
+      const client = clients[currentClientId] || Object.values(clients)[0];
+      if (!client) return;
+
+      const mainHeader = document.getElementById('main-header');
+      const customerBar = document.getElementById('customer-mode-bar');
+      const customerBizName = document.getElementById('customer-mode-biz-name');
+      const agencySelector = document.getElementById('agency-client-selector-box');
+      const navClients = document.getElementById('nav-clients');
+      const roleBadge = document.getElementById('role-badge');
+      const portalSubtext = document.getElementById('portal-subtext');
+      const navAdminLabel = document.getElementById('nav-admin-label');
+      const navStandeeLabel = document.getElementById('nav-standee-label');
+      const btnAdminQrText = document.getElementById('btn-admin-qr-action-text');
+      const previewBanner = document.getElementById('preview-mode-banner');
+      const previewBannerText = document.getElementById('preview-mode-banner-text');
+      const previewExitLabel = document.getElementById('preview-mode-exit-label');
+
+      if (isCustomerMode) {
+        if (mainHeader) mainHeader.classList.add('hidden');
+        if (customerBar) customerBar.classList.remove('hidden');
+        if (customerBizName) customerBizName.textContent = client.name;
+        if (previewBanner) {
+          if (isInAppPreview) {
+            previewBanner.classList.remove('hidden');
+            if (previewBannerText) previewBannerText.textContent = `Customer Funnel Preview • ${client.name}`;
+            if (previewExitLabel) previewExitLabel.textContent = previewReturnRole === 'owner' ? 'Back to Owner Portal' : 'Back to Agency Hub';
+          } else {
+            previewBanner.classList.add('hidden');
+          }
+        }
+        switchTab('funnel');
+      } else if (isOwnerMode) {
+        if (mainHeader) mainHeader.classList.remove('hidden');
+        if (customerBar) customerBar.classList.add('hidden');
+        if (agencySelector) agencySelector.classList.add('hidden');
+        if (navClients) navClients.classList.add('hidden');
+        if (roleBadge) roleBadge.textContent = 'Business Owner Portal';
+        if (portalSubtext) portalSubtext.textContent = `${client.name} • Private Management Hub`;
+        if (navAdminLabel) navAdminLabel.textContent = 'My Business Hub';
+        if (navStandeeLabel) navStandeeLabel.textContent = 'Customer Standee (QR 2)';
+        if (btnAdminQrText) btnAdminQrText.textContent = 'Generate Customer QR (QR 2)';
+        if (previewBanner) {
+          if (isInAppPreview) {
+            previewBanner.classList.remove('hidden');
+            if (previewBannerText) previewBannerText.textContent = `Owner Portal Preview • ${client.name}`;
+            if (previewExitLabel) previewExitLabel.textContent = 'Back to Agency Hub';
+          } else {
+            previewBanner.classList.add('hidden');
+          }
+        }
+        switchTab('admin');
+      } else {
+        if (mainHeader) mainHeader.classList.remove('hidden');
+        if (customerBar) customerBar.classList.add('hidden');
+        if (agencySelector) agencySelector.classList.remove('hidden');
+        if (navClients) navClients.classList.remove('hidden');
+        if (roleBadge) roleBadge.textContent = 'Agency Master Hub';
+        if (portalSubtext) portalSubtext.textContent = 'Multi-Client Autonomous Review Engine';
+        if (navAdminLabel) navAdminLabel.textContent = 'Admin Hub';
+        if (navStandeeLabel) navStandeeLabel.textContent = 'Owner Handover (QR 1)';
+        if (btnAdminQrText) btnAdminQrText.textContent = 'Generate Owner QR (QR 1)';
+        if (previewBanner) previewBanner.classList.add('hidden');
+      }
+
+      syncActiveClientView();
+      updateDynamicQRTabUI();
+      generateAIDrafts(false);
+      lucide.createIcons();
+    }
+
+    function exitPreviewMode() {
+      if (isCustomerMode && previewReturnRole === 'owner') {
+        isCustomerMode = false;
+        isOwnerMode = true;
+        previewReturnRole = 'agency';
+        applyRoleModeUI();
+        switchTab('standee');
+        return;
+      }
+      isCustomerMode = false;
+      isOwnerMode = false;
+      isInAppPreview = false;
+      previewReturnRole = null;
+      applyRoleModeUI();
+      switchTab('standee');
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const ownerSlug = params.get('owner');
+        const bizSlug = params.get('biz');
+
+        if (bizSlug) {
+          if (clients[bizSlug]) currentClientId = bizSlug;
+          isCustomerMode = true;
+          isOwnerMode = false;
+        } else if (ownerSlug) {
+          if (clients[ownerSlug]) currentClientId = ownerSlug;
+          isOwnerMode = true;
+          isCustomerMode = false;
+        }
+      } catch (e) {}
+
+      renderClientDropdown();
+      renderClientsDirectoryGrid();
+      applyRoleModeUI();
+    });
+
+    function renderClientDropdown() {
+      const select = document.getElementById('global-client-select');
+      if (!select) return;
+      select.innerHTML = Object.keys(clients).map(id => `
+        <option value="${id}" ${id === currentClientId ? 'selected' : ''}>
+          ${clients[id].name}
+        </option>
+      `).join('');
+
+      const countBadge = document.getElementById('clients-count-badge');
+      if (countBadge) countBadge.textContent = Object.keys(clients).length;
+    }
+
+    function renderClientsDirectoryGrid() {
+      const container = document.getElementById('clients-cards-grid');
+      if (!container) return;
+
+      const keys = Object.keys(clients);
+      container.innerHTML = keys.map(id => {
+        const c = clients[id];
+        const isActive = id === currentClientId;
+        return `
+          <div class="bg-slate-900 border ${isActive ? 'border-indigo-500 shadow-lg shadow-indigo-500/10' : 'border-slate-800'} rounded-2xl p-4 flex flex-col justify-between transition-all">
+            <div>
+              <div class="flex items-start justify-between gap-2 mb-2">
+                <div class="flex items-center gap-2">
+                  <div class="w-8 h-8 rounded-lg bg-gradient-to-tr from-indigo-500 to-emerald-400 flex items-center justify-center text-white font-bold text-sm">
+                    ${c.name.charAt(0)}
+                  </div>
+                  <div>
+                    <h3 class="text-sm font-bold text-white line-clamp-1">${c.name}</h3>
+                    <span class="text-[10px] font-mono text-indigo-400">ID: ${c.id}</span>
+                  </div>
+                </div>
+                ${isActive ? '<span class="text-[9px] uppercase font-bold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 px-2 py-0.5 rounded-full">Active</span>' : ''}
+              </div>
+
+              <div class="space-y-1.5 text-xs text-slate-400 mt-3">
+                <div class="flex items-center justify-between">
+                  <span>Category:</span>
+                  <span class="text-slate-200 capitalize font-medium">${c.category}</span>
+                </div>
+                <div class="flex items-center justify-between">
+                  <span>Owner Email:</span>
+                  <span class="text-slate-300 font-medium truncate max-w-[150px]">${c.email}</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="pt-4 mt-3 border-t border-slate-800 flex items-center justify-between gap-2">
+              <button onclick="switchClient('${c.id}'); switchTab('standee');" 
+                class="flex-1 py-1.5 px-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg text-xs font-semibold transition text-center flex items-center justify-center gap-1">
+                <i data-lucide="key" class="w-3.5 h-3.5"></i> Owner QR (QR 1)
+              </button>
+              <button onclick="switchClient('${c.id}'); switchTab('funnel');" 
+                class="p-1.5 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-lg transition" title="Preview Funnel">
+                <i data-lucide="smartphone" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+      lucide.createIcons();
+    }
+
+    function switchClient(id) {
+      if (!clients[id] || isOwnerMode) return;
+      currentClientId = id;
+      draftVariationIndex = 0;
+      renderClientDropdown();
+      renderClientsDirectoryGrid();
+      syncActiveClientView();
+      generateAIDrafts(false);
+      updateDynamicQRTabUI();
+      showToast(`Switched to: ${clients[id].name}`, "check");
+    }
+
+    function syncActiveClientView() {
+      const client = clients[currentClientId];
+      if (!client) return;
+
+      currentSelectedTags = (client.tags && client.tags.length > 0) ? client.tags.slice(0, 2) : [];
+
+      const titleDisplay = document.getElementById('active-biz-title-display');
+      if (titleDisplay) titleDisplay.textContent = client.name;
+      
+      const avatarDisplay = document.getElementById('active-biz-avatar');
+      if (avatarDisplay) avatarDisplay.textContent = client.name.charAt(0);
+
+      const slugBadge = document.getElementById('active-biz-slug-badge');
+      if (slugBadge) slugBadge.textContent = `slug: ${client.id}`;
+
+      const catDisplay = document.getElementById('active-biz-cat-display');
+      if (catDisplay) catDisplay.textContent = (client.category || 'BUSINESS').toUpperCase();
+
+      document.getElementById('admin-biz-name').value = client.name;
+      document.getElementById('admin-biz-slug').value = client.id;
+      document.getElementById('slug-preview').textContent = client.id;
+      
+      const categorySelect = document.getElementById('admin-category');
+      const standardCats = ['bakery', 'restaurant', 'gym', 'salon', 'clinic', 'retail', 'hospitality', 'education', 'realestate', 'professional', 'events', 'petcare'];
+      if (standardCats.includes((client.category || '').toLowerCase())) {
+        categorySelect.value = client.category.toLowerCase();
+        document.getElementById('admin-custom-cat-box').classList.add('hidden');
+      } else {
+        categorySelect.value = 'custom';
+        const customBox = document.getElementById('admin-custom-cat-box');
+        customBox.classList.remove('hidden');
+        document.getElementById('admin-custom-cat-input').value = client.category || '';
+      }
+
+      document.getElementById('admin-owner-email').value = client.email || '';
+      const web3KeyInput = document.getElementById('admin-web3-key');
+      if (web3KeyInput) web3KeyInput.value = client.web3formsKey || '';
+      
+      const googleInput = document.getElementById('admin-google-url');
+      if (googleInput) {
+        googleInput.value = client.googleUrl || "";
+      }
+
+      document.getElementById('admin-shield-toggle').checked = client.shieldEnabled !== false;
+      document.getElementById('complaint-inbox-email-label').textContent = client.email || 'Not configured';
+
+      document.getElementById('funnel-biz-title').textContent = client.name;
+      document.getElementById('funnel-avatar-initial').textContent = client.name.charAt(0);
+      document.getElementById('standee-preview-biz').textContent = client.name;
+
+      renderTagsList();
+      renderFunnelChips();
+      renderComplaintsList();
+    }
+
+    function renderTagsList() {
+      const client = clients[currentClientId];
+      const container = document.getElementById('tags-container');
+      if (!container || !client) return;
+
+      if (!client.tags || client.tags.length === 0) {
+        client.tags = getDefaultTagsForCategory(client.category, client.name);
+      }
+
+      container.innerHTML = client.tags.map((tag, idx) => `
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs bg-slate-900 border border-slate-700 text-slate-200">
+          <span>${tag}</span>
+          <button type="button" onclick="removeTag(${idx})" class="text-slate-400 hover:text-rose-400">
+            <i data-lucide="x" class="w-3 h-3"></i>
+          </button>
+        </span>
+      `).join('');
+      lucide.createIcons();
+    }
+
+    function removeTag(index) {
+      const client = clients[currentClientId];
+      if (!client || !client.tags) return;
+      client.tags.splice(index, 1);
+      saveAllClients();
+      renderTagsList();
+      renderFunnelChips();
+      generateAIDrafts();
+    }
+
+    function addCustomTag() {
+      const input = document.getElementById('new-tag-input');
+      if (!input) return;
+      const val = input.value.trim();
+      if (!val) return;
+
+      const client = clients[currentClientId];
+      if (!client) return;
+      if (!client.tags) client.tags = [];
+
+      if (!client.tags.includes(val)) {
+        client.tags.push(val);
+        saveAllClients();
+        renderTagsList();
+        renderFunnelChips();
+        generateAIDrafts();
+      }
+      input.value = '';
+    }
+
+    function handleCategoryChange() {
+      const catSelect = document.getElementById('admin-category');
+      const customBox = document.getElementById('admin-custom-cat-box');
+      const client = clients[currentClientId];
+      if (!client || !catSelect) return;
+
+      if (catSelect.value === 'custom') {
+        customBox.classList.remove('hidden');
+        const customInput = document.getElementById('admin-custom-cat-input');
+        if (customInput && customInput.value.trim()) {
+          client.category = customInput.value.trim();
+        }
+      } else {
+        customBox.classList.add('hidden');
+        client.category = catSelect.value;
+        client.tags = getDefaultTagsForCategory(client.category, client.name);
+        currentSelectedTags = client.tags.slice(0, 2);
+        saveAllClients();
+        renderTagsList();
+        renderFunnelChips();
+        generateAIDrafts();
+      }
+      const catDisplay = document.getElementById('active-biz-cat-display');
+      if (catDisplay) catDisplay.textContent = (client.category || 'BUSINESS').toUpperCase();
+      saveAllClients();
+    }
+
+    function handleCustomCategoryInput() {
+      const customInput = document.getElementById('admin-custom-cat-input');
+      const client = clients[currentClientId];
+      if (!client || !customInput) return;
+
+      const val = customInput.value.trim();
+      if (val) {
+        client.category = val;
+        client.tags = getDefaultTagsForCategory(val, client.name);
+        currentSelectedTags = client.tags.slice(0, 2);
+        const catDisplay = document.getElementById('active-biz-cat-display');
+        if (catDisplay) catDisplay.textContent = val.toUpperCase();
+        saveAllClients();
+        renderTagsList();
+        renderFunnelChips();
+        generateAIDrafts();
+      }
+    }
+
+    function renderFunnelChips() {
+      const client = clients[currentClientId];
+      const container = document.getElementById('funnel-chips-selection');
+      if (!container || !client) return;
+
+      const tags = client.tags && client.tags.length > 0 
+        ? client.tags 
+        : getDefaultTagsForCategory(client.category, client.name);
+
+      container.innerHTML = tags.map(tag => {
+        const isSelected = currentSelectedTags.includes(tag);
+        return `
+          <button type="button" onclick="toggleFunnelTag('${tag.replace(/'/g, "\\'")}')" 
+            class="px-2.5 py-1 rounded-full text-xs transition border ${
+              isSelected 
+                ? 'bg-indigo-600 text-white border-indigo-500 shadow-sm' 
+                : 'bg-slate-900/90 text-slate-300 border-slate-700/80 hover:border-slate-500'
+            }">
+            ${tag}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function toggleFunnelTag(tag) {
+      if (currentSelectedTags.includes(tag)) {
+        currentSelectedTags = currentSelectedTags.filter(t => t !== tag);
+      } else {
+        currentSelectedTags.push(tag);
+      }
+      renderFunnelChips();
+      generateAIDrafts();
+    }
+
+    function selectStar(rating) {
+      selectedStar = rating;
+      const label = document.getElementById('funnel-star-label');
+      const positiveFlow = document.getElementById('flow-positive');
+      const negativeFlow = document.getElementById('flow-negative');
+
+      const labels = {
+        5: "5.0 - Exceptional Experience! ⭐⭐⭐⭐⭐",
+        4: "4.0 - Really Good Experience! ⭐⭐⭐⭐",
+        3: "3.0 - Average Experience ⭐⭐⭐",
+        2: "2.0 - Below Expectations ⭐⭐",
+        1: "1.0 - Very Disappointing ⭐"
+      };
+
+      if (label) label.textContent = labels[rating] || `${rating}.0 Rating`;
+
+      document.querySelectorAll('#funnel-stars-container .star-btn').forEach((btn, idx) => {
+        if (idx < rating) {
+          btn.innerHTML = `<i data-lucide="star" class="w-8 h-8 text-amber-400 fill-amber-400"></i>`;
+        } else {
+          btn.innerHTML = `<i data-lucide="star" class="w-8 h-8 text-slate-600"></i>`;
+        }
+      });
+      lucide.createIcons();
+
+      const client = clients[currentClientId];
+      const isShieldOn = client ? client.shieldEnabled !== false : true;
+
+      if (rating >= 4 || !isShieldOn) {
+        if (positiveFlow) positiveFlow.classList.remove('hidden');
+        if (negativeFlow) negativeFlow.classList.add('hidden');
+      } else {
+        if (positiveFlow) positiveFlow.classList.add('hidden');
+        if (negativeFlow) negativeFlow.classList.remove('hidden');
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function setLang(lang) {
+      selectedLang = lang;
+      draftVariationIndex = 0;
+      ['hinglish', 'english', 'hindi'].forEach(l => {
+        const btn = document.getElementById(`lang-${l}`);
+        if (!btn) return;
+        if (l === lang) {
+          btn.className = "px-2.5 py-1 text-xs rounded-lg font-medium bg-indigo-600 text-white";
+        } else {
+          btn.className = "px-2.5 py-1 text-xs rounded-lg font-medium text-slate-400 hover:text-white";
+        }
+      });
+      generateAIDrafts(false);
+    }
+
+    function setReviewTone(tone) {
+      selectedTone = tone;
+      draftVariationIndex = 0;
+      ['enthusiastic', 'concise', 'family'].forEach(t => {
+        const btn = document.getElementById(`tone-${t}`);
+        if (!btn) return;
+        if (t === tone) {
+          btn.className = "px-2 py-0.5 rounded-lg font-medium bg-indigo-600 text-white";
+        } else {
+          btn.className = "px-2 py-0.5 rounded-lg font-medium text-slate-400 hover:text-white";
+        }
+      });
+      generateAIDrafts(false);
+    }
+
+    function buildReviewPool(lang, tone, ctx) {
+      const { bizName, tag1, tag2, note, noteHi, catHinglish, catEnglish, catHindi } = ctx;
+      const n = note ? `${note}. ` : "";
+      const nEnd = note ? ` ${note}.` : "";
+      const nHi = noteHi ? `${noteHi}। ` : "";
+      const nHiEnd = noteHi ? ` ${noteHi}।` : "";
+
+      if (lang === 'hinglish') {
+        if (tone === 'concise') {
+          return [
+            `${bizName} mein badhiya experience raha. ${tag1} aur ${tag2} dono top-notch hain.${nEnd} 5/5!`,
+            `Great service at ${bizName}! ${tag1} sabse best laga.${nEnd} Worth visiting!`,
+            `${bizName} bilkul clean aur reliable hai. ${tag1} & ${tag2} — full marks!${nEnd}`,
+            `Short & sweet: ${bizName} is awesome! ${tag1} kaafi impressive tha.${nEnd} Recommended.`,
+            `${bizName} par quick aur smooth experience mila. ${tag1} aur ${tag2} dono zabardast.${nEnd}`,
+            `Loved ${bizName}! Best for ${tag1} and ${tag2}.${nEnd} Definitely coming back.`
+          ];
+        }
+        if (tone === 'family') {
+          return [
+            `Aaj apni family ke saath ${bizName} gaya tha aur sabko bahut pasand aaya! ${tag1} aur ${tag2} ki wajah se environment kaafi comfortable laga. ${n}Family visits ke liye perfect jagah hai.`,
+            `${bizName} ek bahut hi warm aur family-friendly jagah hai. Ghar ke sabhi members ko ${tag1} aur ${tag2} kaafi pasand aaya. ${n}Zaroor dobara aayenge!`,
+            `Family ke saath time spend karne ke liye ${bizName} best choice hai. Staff sabke saath bahut polite aur respectful hai, aur ${tag1} bhi kamaal ka tha. ${n}Highly recommended for families!`,
+            `Hum aksar apni family ke saath ${bizName} aate hain aur har baar experience shandaar rehta hai. ${tag1} aur ${tag2} hamesha consistent rehte hain. ${n}Truly trustworthy!`,
+            `Visited ${bizName} with family today—atmosphere bilkul welcoming aur hygienic tha. Specially ${tag1} sabko bahut achha laga. ${n}Great place for all age groups!`,
+            `Agar aap family ke saath ek achhi aur reliable jagah dhundh rahe hain, toh ${bizName} zaroor try karein. ${tag1} aur ${tag2} dono hi dil jeet lete hain.${nEnd}`
+          ];
+        }
+        // enthusiastic (Lively)
+        return [
+          `${bizName} sach mein is area ki best jagah hai! ${catHinglish} ${tag1} aur ${tag2} ne pura experience next-level bana diya! ${n}Full 5 stars, highly recommended! 🔥`,
+          `Aaj ${bizName} visit kiya aur dil khush ho gaya! ${tag1} bilkul lajawab tha aur ${tag2} ne maza double kar diya. ${n}Ek baar zaroor try karna! ✨`,
+          `Hands down one of the best experiences at ${bizName}! Yahan ka ${tag1} aur ${tag2} dono hi solid hain. ${catHinglish} ${n}Totally worth it! 💯`,
+          `${bizName} ka vibe aur quality dono hi kamaal ke hain! Specially ${tag1} bahut pasand aaya aur ${tag2} bhi top-notch tha. ${n}Will surely visit again! ⭐`,
+          `Super impressed with ${bizName}! ${catHinglish} ${tag1} aur ${tag2} ke liye full marks bante hain. ${n}Must-visit spot in town! 🙌`,
+          `Zabardast experience raha ${bizName} par! Staff super friendly hai aur ${tag1} bilkul genuine laga. ${n}${tag2} makes it a clear 5-star place! 🌟`
+        ];
+      }
+
+      if (lang === 'hindi') {
+        if (tone === 'concise') {
+          return [
+            `${bizName} में बहुत अच्छा अनुभव रहा। ${tag1} और ${tag2} दोनों बेहतरीन हैं।${nHiEnd} 5 स्टार!`,
+            `${bizName} की सर्विस शानदार है। खासकर ${tag1} बहुत पसंद आया।${nHiEnd} जरूर जाएं!`,
+            `साफ-सफाई और क्वालिटी में ${bizName} नंबर वन है। ${tag1} व ${tag2} लाजवाब!${nHiEnd}`,
+            `${bizName} पर बढ़िया और तेज सर्विस मिली। ${tag1} वाकई काबिले-तारीफ है।${nHiEnd}`,
+            `बेहतरीन अनुभव! ${bizName} में ${tag1} और ${tag2} दोनों उम्मीद से बेहतर रहे।${nHiEnd}`,
+            `${bizName} बहुत ही विश्वसनीय जगह है। ${tag1} के लिए पूरे 5 स्टार!${nHiEnd}`
+          ];
+        }
+        if (tone === 'family') {
+          return [
+            `आज अपने परिवार के साथ ${bizName} गए थे और सभी को यहाँ का माहौल बहुत पसंद आया। ${tag1} और ${tag2} की वजह से अनुभव बेहद सुखद रहा। ${nHi}परिवार के साथ जाने के लिए बेहतरीन जगह है।`,
+            `${bizName} एक बहुत ही सुरक्षित और फैमिली-फ्रेंडली जगह है। घर के सभी सदस्यों को ${tag1} और ${tag2} खूब पसंद आए। ${nHi}हम फिर जरूर आएंगे!`,
+            `परिवार के साथ समय बिताने के लिए ${bizName} शानदार विकल्प है। यहाँ का स्टाफ बहुत विनम्र है और ${tag1} भी लाजवाब था। ${nHi}सभी परिवारों को जरूर आना चाहिए!`,
+            `हम अक्सर अपने परिवार के साथ ${bizName} आते हैं और हर बार वही बेहतरीन क्वालिटी मिलती है। ${tag1} और ${tag2} हमेशा शानदार रहते हैं।${nHiEnd}`,
+            `बच्चों और बड़ों—सभी के लिए ${bizName} बहुत अच्छी जगह है। साफ-सफाई और ${tag1} ने सबका दिल जीत लिया। ${nHi}बेहद संतोषजनक अनुभव!`,
+            `अगर आप अपने परिवार के लिए एक अच्छी और भरोसेमंद जगह तलाश रहे हैं, तो ${bizName} जरूर जाएं। ${tag1} और ${tag2} दोनों बेहतरीन हैं।${nHiEnd}`
+          ];
+        }
+        // enthusiastic (Lively)
+        return [
+          `${bizName} पर आकर वाकई बहुत ही शानदार अनुभव रहा! ${catHindi} यहाँ का ${tag1} और ${tag2} सच में लाजवाब है। ${nHi}पूरे 5 स्टार! ✨`,
+          `वाह! ${bizName} की क्वालिटी और सर्विस ने दिल जीत लिया! ${tag1} एकदम बेहतरीन था और ${tag2} ने अनुभव को और खास बना दिया। ${nHi}जरूर पधारें! 🔥`,
+          `इस इलाके में ${bizName} जैसा बेहतरीन अनुभव कहीं और नहीं मिलता! ${catHindi} ${tag1} और ${tag2} दोनों कमाल के हैं। ${nHi}100% रेकमेंडेड! 💯`,
+          `${bizName} में आकर मन खुश हो गया! स्टाफ का व्यवहार बेहद विनम्र है और ${tag1} की क्वालिटी जबरदस्त है। ${nHi}${tag2} के लिए पूरे 5 स्टार! ⭐`,
+          `अद्भुत अनुभव रहा ${bizName} में! ${catHindi} खासतौर पर ${tag1} और ${tag2} बहुत पसंद आए। ${nHi}दोबारा जरूर आएंगे! 🙌`,
+          `${bizName} हर मामले में अव्वल है—बेहतरीन ${tag1}, शानदार ${tag2} और लाजवाब माहौल! ${nHi}एक बार जरूर विजिट करें! 🌟`
+        ];
+      }
+
+      // English
+      if (tone === 'concise') {
+        return [
+          `Great experience at ${bizName}. Loved the ${tag1} and ${tag2}.${nEnd} 5/5!`,
+          `${bizName} never disappoints. Top-notch ${tag1} and quick service.${nEnd} Recommended!`,
+          `Clean, reliable, and welcoming. ${bizName} stands out for ${tag1} and ${tag2}.${nEnd}`,
+          `Short and simple: ${bizName} is fantastic! Especially impressed by ${tag1}.${nEnd}`,
+          `Smooth visit to ${bizName}. ${tag1} and ${tag2} were both spot-on.${nEnd} Will return!`,
+          `Five stars for ${bizName}! Excellent ${tag1} and great overall value.${nEnd}`
+        ];
+      }
+      if (tone === 'family') {
+        return [
+          `Visited ${bizName} with my family today and everyone had a wonderful time! The welcoming vibe along with ${tag1} and ${tag2} made it super comfortable. ${n}A truly family-friendly place!`,
+          `${bizName} is our go-to spot for family visits. The staff is warm and respectful, and everyone loved the ${tag1} and ${tag2}. ${n}Highly recommended for families!`,
+          `Had such a pleasant family outing at ${bizName}. Everything was clean, safe, and thoughtfully handled—especially ${tag1}. ${n}Great for all age groups!`,
+          `We regularly visit ${bizName} with our family and the quality is always consistent. ${tag1} and ${tag2} make every visit memorable. ${n}Warmly recommended!`,
+          `If you're looking for a dependable, family-friendly place, ${bizName} is an easy choice. Loved the ${tag1} and courteous service.${nEnd}`,
+          `Brought the whole family to ${bizName} and couldn't be happier. ${tag1} and ${tag2} impressed everyone from kids to elders. ${n}We'll definitely be back!`
+        ];
+      }
+      // enthusiastic (Lively)
+      return [
+        `Had an absolute blast at ${bizName}! ${catEnglish} The ${tag1} and ${tag2} blew me away—easily a 5-star experience! ${n}Highly recommend checking them out! 🔥`,
+        `Five stars all the way for ${bizName}! Everything from ${tag1} to ${tag2} was top-notch and full of great energy. ${n}Can't wait to come back! ✨`,
+        `Hands down one of the best spots around! ${bizName} truly nails ${tag1} and ${tag2}. ${catEnglish} ${n}Worth every single star! 💯`,
+        `So glad I visited ${bizName} today! The team was super upbeat, and ${tag1} paired with ${tag2} made the whole visit unforgettable. ${n}Must-try! ⭐`,
+        `Phenomenal experience at ${bizName}! ${catEnglish} Special shoutout for the ${tag1} and ${tag2}. ${n}Easily my new favorite place! 🙌`,
+        `Loved every bit of my visit to ${bizName}! Super welcoming staff, standout ${tag1}, and impressive ${tag2}. ${n}Do yourself a favor and visit soon! 🌟`
+      ];
+    }
+
+    function generateAIDrafts(isRefresh = false) {
+      const client = clients[currentClientId] || Object.values(clients)[0];
+      if (!client) return;
+
+      const container = document.getElementById('ai-cards-container');
+      if (!container) return;
+
+      const customNoteEl = document.getElementById('funnel-custom-note');
+      const customNote = customNoteEl ? customNoteEl.value.trim() : "";
+
+      const activeTags = currentSelectedTags.length > 0 
+        ? currentSelectedTags 
+        : (client.tags && client.tags.length > 0 ? client.tags.slice(0, 2) : ["Great Quality", "Helpful Staff"]);
+
+      const tag1 = activeTags[0] || "Top Quality";
+      const tag2 = activeTags[1] || activeTags[0] || "Polite Service";
+      const bizName = client.name;
+      const catKey = detectSmartCategory(client.category, client.name);
+
+      const catDetails = {
+        gym: {
+          hinglish: "Machines super smooth hain aur workout floor bilkul clean rehta hai.",
+          english: "The equipment is well-maintained and the workout energy is motivating.",
+          hindi: "यहाँ की मशीनें आधुनिक हैं और वर्कआउट का माहौल बहुत ऊर्जावान है।"
+        },
+        bakery: {
+          hinglish: "Har cheez bilkul fresh aur delicious milti hai.",
+          english: "Everything tastes freshly baked and full of flavor.",
+          hindi: "यहाँ के सभी आइटम एकदम ताज़ा और स्वादिष्ट हैं।"
+        },
+        restaurant: {
+          hinglish: "Khana aur ambience dono hi kamaal ke hain.",
+          english: "The flavors and dining ambiance are truly memorable.",
+          hindi: "यहाँ का स्वाद और माहौल दोनों ही लाजवाब हैं।"
+        },
+        salon: {
+          hinglish: "Stylists bohot skilled hain aur hygiene ka pura dhyaan rakha jata hai.",
+          english: "The stylists are super skilled and the vibe is relaxing.",
+          hindi: "यहाँ के स्टाइलिस्ट बेहद अनुभवी हैं और साफ-सफाई का पूरा ध्यान रखा जाता है।"
+        },
+        clinic: {
+          hinglish: "Doctor aur staff bohot caring hain aur hygiene spotless hai.",
+          english: "The doctors and staff are attentive, gentle, and thorough.",
+          hindi: "डॉक्टर और स्टाफ बहुत सहयोगी हैं तथा साफ-सफाई उत्कृष्ट है।"
+        },
+        retail: {
+          hinglish: "Collection zabardast hai aur billing bhi super fast hai.",
+          english: "Great selection, fair pricing, and super helpful staff.",
+          hindi: "यहाँ बढ़िया कलेक्शन, सही दाम और तेज सर्विस मिलती है।"
+        },
+        hospitality: {
+          hinglish: "Stay aur hospitality dono hi bohot comfortable aur memorable the.",
+          english: "The hospitality and comfort made our trip truly memorable.",
+          hindi: "यहाँ की मेहमाननवाज़ी और सुविधाएँ बेहद आरामदायक और यादगार रहीं।"
+        },
+        education: {
+          hinglish: "Teachers bohot supportive hain aur concepts bilkul clear samjhate hain.",
+          english: "The mentors explain every concept clearly and give genuine guidance.",
+          hindi: "यहाँ के शिक्षक बेहद सहयोगी हैं और हर विषय बहुत सरल तरीके से समझाते हैं।"
+        },
+        realestate: {
+          hinglish: "Dealing bilkul transparent rahi aur har step par proper guidance mili.",
+          english: "The entire property process was transparent, smooth, and stress-free.",
+          hindi: "पूरी प्रॉपर्टी प्रक्रिया बेहद पारदर्शी, आसान और भरोसेमंद रही।"
+        },
+        professional: {
+          hinglish: "Kaam bilkul time par aur professional tareeke se complete hua.",
+          english: "The team is knowledgeable, responsive, and delivers on time.",
+          hindi: "टीम बेहद अनुभवी है और समय पर सटीक समाधान देती है।"
+        },
+        events: {
+          hinglish: "Arrangement aur decor dono hi next-level the, sab guests khush ho gaye.",
+          english: "The planning, decor, and execution made the whole event unforgettable.",
+          hindi: "यहाँ की व्यवस्था और सजावट शानदार थी, जिसने पूरे कार्यक्रम को यादगार बना दिया।"
+        },
+        petcare: {
+          hinglish: "Pets ka bilkul pyaar aur hygiene ke saath dhyaan rakha jata hai.",
+          english: "They treat pets with genuine love, patience, and spotless hygiene.",
+          hindi: "यहाँ पालतू जानवरों की देखभाल पूरे प्यार और साफ-सफाई के साथ की जाती है।"
+        },
+        general: {
+          hinglish: "Quality aur hospitality dono hi top class hain.",
+          english: "The attention to quality and customer care really shines.",
+          hindi: "यहाँ की क्वालिटी और मेहमाननवाज़ी दोनों ही शानदार हैं।"
+        }
+      };
+
+      const cd = catDetails[catKey] || catDetails.general;
+
+      if (isRefresh) {
+        draftVariationIndex += 2;
+        const refreshIcon = document.getElementById('refresh-ai-icon');
+        if (refreshIcon) {
+          refreshIcon.style.transform = `rotate(${draftVariationIndex * 180}deg)`;
+        }
+      }
+
+      const pool = buildReviewPool(selectedLang, selectedTone, {
+        bizName,
+        tag1,
+        tag2,
+        note: customNote,
+        noteHi: customNote,
+        catHinglish: cd.hinglish,
+        catEnglish: cd.english,
+        catHindi: cd.hindi
+      });
+
+      const idx1 = draftVariationIndex % pool.length;
+      const idx2 = (draftVariationIndex + 1) % pool.length;
+      const draft1 = pool[idx1];
+      const draft2 = pool[idx2];
+
+      currentGeneratedDrafts = [draft1, draft2];
+
+      const toneLabels = {
+        enthusiastic: "Lively",
+        concise: "Short",
+        family: "Family"
+      };
+      const toneBadge = toneLabels[selectedTone] || "Lively";
+
+      container.innerHTML = `
+        <div class="bg-slate-900 border border-indigo-500/30 hover:border-indigo-500 rounded-xl p-3 space-y-2 cursor-pointer transition transform hover:-translate-y-0.5 group" onclick="selectReviewAndRedirect(0)">
+          <div class="flex items-center justify-between text-[11px] text-indigo-300 font-semibold">
+            <span class="flex items-center gap-1.5"><i data-lucide="sparkles" class="w-3.5 h-3.5 text-amber-400"></i> ${toneBadge} • Option 1</span>
+            <span class="group-hover:text-emerald-400 flex items-center gap-1"><i data-lucide="copy" class="w-3 h-3"></i> Copy & Open</span>
+          </div>
+          <p class="text-xs text-slate-300 leading-relaxed font-normal">${escapeHtml(draft1)}</p>
+        </div>
+
+        <div class="bg-slate-900 border border-slate-700/80 hover:border-indigo-500 rounded-xl p-3 space-y-2 cursor-pointer transition transform hover:-translate-y-0.5 group" onclick="selectReviewAndRedirect(1)">
+          <div class="flex items-center justify-between text-[11px] text-indigo-300 font-semibold">
+            <span class="flex items-center gap-1.5"><i data-lucide="sparkles" class="w-3.5 h-3.5 text-amber-400"></i> ${toneBadge} • Option 2</span>
+            <span class="group-hover:text-emerald-400 flex items-center gap-1"><i data-lucide="copy" class="w-3 h-3"></i> Copy & Open</span>
+          </div>
+          <p class="text-xs text-slate-300 leading-relaxed font-normal">${escapeHtml(draft2)}</p>
+        </div>
+      `;
+      lucide.createIcons();
+
+      if (isRefresh) {
+        showToast("Fresh AI reviews generated!", "sparkles");
+      }
+    }
+
+    function selectReviewAndRedirect(draftIndexOrText) {
+      const reviewText = typeof draftIndexOrText === 'number'
+        ? (currentGeneratedDrafts[draftIndexOrText] || "")
+        : String(draftIndexOrText || "");
+      try {
+        const tempTextArea = document.createElement('textarea');
+        tempTextArea.value = reviewText;
+        tempTextArea.style.position = 'fixed';
+        tempTextArea.style.opacity = '0';
+        document.body.appendChild(tempTextArea);
+        tempTextArea.select();
+        document.execCommand('copy');
+        document.body.removeChild(tempTextArea);
+      } catch (err) {}
+
+      showToast("Review copied! Opening Google...", "check-circle2");
+
+      try {
+        if (typeof confetti === 'function') {
+          confetti({ particleCount: 50, spread: 60, origin: { y: 0.8 } });
+        }
+      } catch (e) {}
+
+      setTimeout(() => {
+        const targetUrl = getActiveGoogleUrl();
+        window.open(targetUrl, '_blank');
+      }, 700);
+    }
+
+    function openDirectGoogle() {
+      const targetUrl = getActiveGoogleUrl();
+      window.open(targetUrl, '_blank');
+      showToast("Opening Google Review directly...", "external-link");
+    }
+
+    function updateDynamicQRTabUI() {
+      const client = clients[currentClientId] || Object.values(clients)[0];
+      if (!client) return;
+
+      const targetUrl = isOwnerMode ? getCustomerDeskUrl(client.id) : getOwnerHandoverUrl(client.id);
+
+      const urlEl = document.getElementById('dynamic-full-encoded-url');
+      if (urlEl) urlEl.textContent = targetUrl;
+
+      const panelTitle = document.getElementById('standee-panel-title');
+      const panelDesc = document.getElementById('standee-panel-desc');
+      const badgeTitle = document.getElementById('standee-target-badge-title');
+      const badgeSub = document.getElementById('standee-target-badge-sub');
+      const testBtnLabel = document.getElementById('btn-test-qr-label');
+      const badgeTop = document.getElementById('standee-badge-top');
+      const standeeCta = document.getElementById('standee-cta-input');
+      const standeeSub = document.getElementById('standee-sub-input');
+      const standeeFooter = document.getElementById('standee-footer-input');
+      const standeePreviewCta = document.getElementById('standee-preview-cta');
+      const standeePreviewSub = document.getElementById('standee-preview-sub');
+      const standeePreviewHelp = document.getElementById('standee-preview-help');
+      const stepsRow = document.getElementById('standee-steps-row');
+
+      if (isOwnerMode) {
+        if (panelTitle) panelTitle.innerHTML = `<i data-lucide="qr-code" class="w-4 h-4 text-emerald-400"></i> Customer Review Standee (QR 2)`;
+        if (panelDesc) panelDesc.textContent = "Place this QR at your counter or tables. Customers scan it to leave a 5-star review or private feedback.";
+        if (badgeTitle) badgeTitle.innerHTML = `<i data-lucide="sparkles" class="w-4 h-4 text-emerald-400"></i> Customer Review Link (QR 2)`;
+        if (badgeSub) badgeSub.textContent = "Customer Desk Only";
+        if (testBtnLabel) testBtnLabel.textContent = "Test Customer Funnel";
+        if (badgeTop) badgeTop.innerHTML = `<i data-lucide="sparkles" class="w-3 h-3 text-emerald-400"></i> SCAN &amp; REVIEW IN 10 SECONDS`;
+        if (standeeCta) standeeCta.value = "Scan to Share Your Review";
+        if (standeeSub) standeeSub.value = `Loved your visit at ${client.name}?`;
+        if (standeeFooter) standeeFooter.value = client.footer || `Counter #1 • ${client.name}`;
+        if (standeePreviewCta) standeePreviewCta.textContent = "Scan to Share Your Review";
+        if (standeePreviewSub) standeePreviewSub.textContent = `Loved your visit at ${client.name}?`;
+        if (standeePreviewHelp) standeePreviewHelp.textContent = "Point your camera to rate & post on Google";
+        if (stepsRow) stepsRow.innerHTML = `
+          <span class="flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> 1. Scan QR</span>
+          <span class="flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-indigo-400"></span> 2. Pick Review</span>
+          <span class="flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span> 3. Post on Google</span>
+        `;
+      } else {
+        if (panelTitle) panelTitle.innerHTML = `<i data-lucide="key" class="w-4 h-4 text-indigo-400"></i> Owner Handover Access QR (QR 1)`;
+        if (panelDesc) panelDesc.textContent = "Give this QR or link to the business owner. When scanned, it opens ONLY their business portal.";
+        if (badgeTitle) badgeTitle.innerHTML = `<i data-lucide="shield-check" class="w-4 h-4 text-emerald-400"></i> Owner Handover Link (QR 1)`;
+        if (badgeSub) badgeSub.textContent = "Owner Access Only";
+        if (testBtnLabel) testBtnLabel.textContent = "Test Owner View";
+        if (badgeTop) badgeTop.innerHTML = `<i data-lucide="shield-check" class="w-3 h-3 text-indigo-400"></i> OFFICIAL CLIENT HANDOVER`;
+        if (standeeCta) standeeCta.value = "Scan to Access Business Portal";
+        if (standeeSub) standeeSub.value = `Private dashboard access for ${client.name}`;
+        if (standeeFooter) standeeFooter.value = "Powered by PS AI Solution";
+        if (standeePreviewCta) standeePreviewCta.textContent = "Scan to Access Business Portal";
+        if (standeePreviewSub) standeePreviewSub.textContent = `Private dashboard access for ${client.name}`;
+        if (standeePreviewHelp) standeePreviewHelp.textContent = "Point your camera to open your business dashboard";
+        if (stepsRow) stepsRow.innerHTML = `
+          <span class="flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> 1. Scan QR</span>
+          <span class="flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-indigo-400"></span> 2. Open Hub</span>
+          <span class="flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span> 3. Get Standee</span>
+        `;
+      }
+
+      renderRealQRCode(targetUrl);
+      lucide.createIcons();
+    }
+
+    function renderRealQRCode(textToEncode) {
+      const container = document.getElementById('real-qrcode-container');
+      if (!container) return;
+      container.innerHTML = "";
+
+      if (typeof QRCode !== 'undefined') {
+        new QRCode(container, {
+          text: textToEncode,
+          width: 210,
+          height: 210,
+          colorDark: "#000000",
+          colorLight: "#ffffff",
+          correctLevel: QRCode.CorrectLevel.H
+        });
+      } else {
+        container.innerHTML = `<img src="https://api.qrserver.com/v1/create-qr-code/?size=210x210&data=${encodeURIComponent(textToEncode)}" alt="QR Code" class="w-[210px] h-[210px]" />`;
+      }
+    }
+
+    function testCurrentActiveQR() {
+      const client = clients[currentClientId] || Object.values(clients)[0];
+      if (!client) return;
+      const isLiveNetlify = window.location && window.location.origin && window.location.origin.includes('netlify.app');
+
+      if (isLiveNetlify) {
+        const targetUrl = isOwnerMode ? getCustomerDeskUrl(client.id) : getOwnerHandoverUrl(client.id);
+        window.open(targetUrl, '_blank');
+        showToast("Testing View...", "external-link");
+        return;
+      }
+
+      isInAppPreview = true;
+      if (isOwnerMode) {
+        previewReturnRole = 'owner';
+        isCustomerMode = true;
+        isOwnerMode = false;
+        applyRoleModeUI();
+        showToast(`Opened Customer Funnel for ${client.name}`, "smartphone");
+      } else {
+        previewReturnRole = 'agency';
+        isOwnerMode = true;
+        isCustomerMode = false;
+        applyRoleModeUI();
+        showToast(`Opened Owner Portal for ${client.name}`, "shield-check");
+      }
+    }
+
+    function copyCurrentActiveLink() {
+      const client = clients[currentClientId] || Object.values(clients)[0];
+      const targetUrl = isOwnerMode ? getCustomerDeskUrl(client.id) : getOwnerHandoverUrl(client.id);
+      try {
+        const tempInput = document.createElement('input');
+        tempInput.value = targetUrl;
+        document.body.appendChild(tempInput);
+        tempInput.select();
+        document.execCommand('copy');
+        document.body.removeChild(tempInput);
+        showToast("QR Link copied to clipboard!", "copy");
+      } catch (err) {}
+    }
+
+    function updateStandeeLive() {
+      const cta = document.getElementById('standee-cta-input').value;
+      const sub = document.getElementById('standee-sub-input').value;
+      const footer = document.getElementById('standee-footer-input').value;
+
+      document.getElementById('standee-preview-cta').textContent = cta;
+      document.getElementById('standee-preview-sub').textContent = sub;
+      document.getElementById('standee-preview-footer').textContent = footer;
+    }
+
+    function downloadStandeePDF() {
+      window.print();
+    }
+
+    function downloadHDQRCodePNG() {
+      const container = document.getElementById('real-qrcode-container');
+      const img = container ? container.querySelector('img') : null;
+      const canvas = container ? container.querySelector('canvas') : null;
+      let dataUrl = "";
+
+      if (canvas) {
+        dataUrl = canvas.toDataURL("image/png");
+      } else if (img && img.src) {
+        dataUrl = img.src;
+      }
+
+      if (dataUrl) {
+        const a = document.createElement('a');
+        a.href = dataUrl;
+        a.download = `${currentClientId}-qr-code.png`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        showToast("QR Code image downloaded!", "download");
+      }
+    }
+
+    function previewClientFunnel() {
+      switchTab('funnel');
+    }
+
+    function handleClientFieldEdit() {
+      const client = clients[currentClientId];
+      if (!client) return;
+
+      const nameInput = document.getElementById('admin-biz-name');
+      const emailInput = document.getElementById('admin-owner-email');
+      const web3KeyInput = document.getElementById('admin-web3-key');
+      const googleInput = document.getElementById('admin-google-url');
+      const shieldInput = document.getElementById('admin-shield-toggle');
+
+      if (nameInput) client.name = nameInput.value.trim();
+      if (emailInput) client.email = emailInput.value.trim();
+      if (web3KeyInput) client.web3formsKey = web3KeyInput.value.trim();
+      if (googleInput) client.googleUrl = googleInput.value.trim();
+      if (shieldInput) client.shieldEnabled = shieldInput.checked;
+
+      const titleDisplay = document.getElementById('active-biz-title-display');
+      if (titleDisplay && client.name) titleDisplay.textContent = client.name;
+
+      const avatarDisplay = document.getElementById('active-biz-avatar');
+      if (avatarDisplay && client.name) avatarDisplay.textContent = client.name.charAt(0);
+
+      const funnelBizTitle = document.getElementById('funnel-biz-title');
+      if (funnelBizTitle && client.name) funnelBizTitle.textContent = client.name;
+
+      const funnelAvatar = document.getElementById('funnel-avatar-initial');
+      if (funnelAvatar && client.name) funnelAvatar.textContent = client.name.charAt(0);
+
+      const standeeBiz = document.getElementById('standee-preview-biz');
+      if (standeeBiz && client.name) standeeBiz.textContent = client.name;
+
+      const emailLabel = document.getElementById('complaint-inbox-email-label');
+      if (emailLabel && client.email) emailLabel.textContent = client.email;
+
+      saveAllClients();
+    }
+
+    function saveCurrentClient() {
+      handleClientFieldEdit();
+      showToast("Client details saved successfully!", "check-circle2");
+    }
+
+    function openNewClientModal() {
+      document.getElementById('new-client-modal').classList.remove('hidden');
+    }
+
+    function closeNewClientModal() {
+      document.getElementById('new-client-modal').classList.add('hidden');
+    }
+
+    function autoGenerateSlug(name) {
+      const slugInput = document.getElementById('modal-biz-slug');
+      if (!slugInput) return;
+      const slug = name.toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/(^-|-$)/g, '');
+      slugInput.value = slug;
+    }
+
+    function toggleModalCustomCat(val) {
+      const box = document.getElementById('modal-custom-cat-box');
+      if (val === 'custom') {
+        box.classList.remove('hidden');
+      } else {
+        box.classList.add('hidden');
+      }
+    }
+
+    function handleCreateClientSubmit(e) {
+      e.preventDefault();
+      const name = document.getElementById('modal-biz-name').value.trim();
+      const slug = document.getElementById('modal-biz-slug').value.trim() || autoGenerateSlug(name);
+      const catSelect = document.getElementById('modal-biz-cat').value;
+      const customCatInput = document.getElementById('modal-custom-cat-input').value.trim();
+      const category = (catSelect === 'custom' && customCatInput) ? customCatInput : catSelect;
+      const email = document.getElementById('modal-biz-email').value.trim();
+      const googleUrl = document.getElementById('modal-biz-google').value.trim();
+
+      if (!name || !slug) return;
+
+      clients[slug] = {
+        id: slug,
+        name,
+        category,
+        email,
+        web3formsKey: "",
+        googleUrl,
+        shieldEnabled: true,
+        tags: getDefaultTagsForCategory(category, name),
+        footer: `Counter #1 • ${name}`,
+        complaints: []
+      };
+
+      saveAllClients();
+      currentClientId = slug;
+      renderClientDropdown();
+      renderClientsDirectoryGrid();
+      syncActiveClientView();
+      generateAIDrafts();
+      updateDynamicQRTabUI();
+      closeNewClientModal();
+      showToast(`Created & Activated: ${name}`, "check");
+      switchTab('admin');
+    }
+
+    // ==================== 100% BULLETPROOF INBOX & PROVEN WEB3FORMS API ====================
+    async function handlePrivateComplaint(e) {
+      e.preventDefault();
+      
+      const nameEl = document.getElementById('comp-name');
+      const phoneEl = document.getElementById('comp-phone');
+      const textEl = document.getElementById('comp-text');
+      const submitBtn = document.getElementById('btn-submit-complaint');
+      const submitLabel = document.getElementById('submit-complaint-label');
+      
+      const name = nameEl ? nameEl.value.trim() : "Anonymous Customer";
+      const phone = phoneEl ? phoneEl.value.trim() : "Not provided";
+      const text = textEl ? textEl.value.trim() : "No details provided";
+      
+      const client = clients[currentClientId];
+      if (!client) return;
+
+      // STEP 1: GUARANTEED PERSISTENT SAVE IN ADMIN HUB INBOX
+      const now = new Date();
+      const timeString = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      
+      const newComplaint = {
+        id: Date.now(),
+        name: name,
+        phone: phone,
+        rating: selectedStar,
+        text: text,
+        time: timeString + " Today"
+      };
+
+      if (!Array.isArray(client.complaints)) {
+        client.complaints = [];
+      }
+      
+      client.complaints.unshift(newComplaint);
+      saveAllClients();
+      renderComplaintsList();
+
+      if (submitBtn) submitBtn.disabled = true;
+      if (submitLabel) submitLabel.textContent = "Sending Alert to Owner...";
+
+      // STEP 2: STANDARD WEB3FORMS DIRECT PAYLOAD
+      const clientAccessKey = (client.web3formsKey || "").trim();
+
+      if (clientAccessKey && clientAccessKey.length > 5) {
+        try {
+          const response = await fetch("https://api.web3forms.com/submit", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "Accept": "application/json"
+            },
+            body: JSON.stringify({
+              access_key: clientAccessKey,
+              subject: `🚨 [Shield Alert] ${selectedStar}★ Review: ${name} (${client.name})`,
+              from_name: "Customer Review Shield",
+              name: name,
+              phone: phone,
+              rating: `${selectedStar} Stars`,
+              message: `New Low Rating Shielded!\n\nBusiness: ${client.name}\nCustomer Name: ${name}\nPhone: ${phone}\nRating: ${selectedStar} Stars\nFeedback: "${text}"\n\nCall customer directly: tel:${phone}`
+            })
+          });
+
+          const result = await response.json();
+          if (result && result.success) {
+            showToast("Feedback sent! Owner notified on Gmail.", "check-circle2");
+          } else {
+            showToast("Saved to Admin Hub! (Check Web3Forms key)", "alert-circle");
+          }
+        } catch (err) {
+          showToast("Saved to Admin Hub inbox successfully!", "shield-check");
+        }
+      } else {
+        showToast("Feedback saved privately to Owner Dashboard!", "shield-check");
+      }
+
+      if (submitBtn) submitBtn.disabled = false;
+      if (submitLabel) submitLabel.textContent = "Submit to Business Owner";
+
+      if (nameEl) nameEl.value = '';
+      if (phoneEl) phoneEl.value = '';
+      if (textEl) textEl.value = '';
+      selectStar(5);
+    }
+
+    function renderComplaintsList() {
+      const client = clients[currentClientId];
+      const container = document.getElementById('complaints-list');
+      const badge = document.getElementById('shielded-count-badge');
+      if (!container || !client) return;
+
+      const complaints = Array.isArray(client.complaints) ? client.complaints : [];
+      if (badge) badge.textContent = `${complaints.length} Pending`;
+
+      if (complaints.length === 0) {
+        container.innerHTML = `
+          <div class="text-center py-8 text-slate-500 text-xs">
+            No complaints for ${client.name}. Clean record! ✨
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = complaints.map(c => `
+        <div class="bg-slate-900 border border-slate-800 rounded-xl p-3 space-y-2">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-bold text-white">${c.name}</span>
+              <span class="text-[10px] text-amber-400 font-semibold bg-amber-500/10 px-1.5 py-0.5 rounded border border-amber-500/20">
+                ${c.rating} ★
+              </span>
+            </div>
+            <span class="text-[10px] text-slate-400">${c.time}</span>
+          </div>
+          <p class="text-xs text-slate-300 leading-snug">"${c.text}"</p>
+          <div class="flex items-center justify-between pt-1 border-t border-slate-800/80 text-[11px] gap-2 flex-wrap">
+            <a href="tel:${c.phone}" class="text-indigo-400 hover:underline flex items-center gap-1 font-semibold">
+              <i data-lucide="phone" class="w-3.5 h-3.5"></i> ${c.phone}
+            </a>
+            <button onclick="resolveComplaint(${c.id})" class="text-emerald-400 hover:text-emerald-300 font-medium">
+              Mark Resolved ✓
+            </button>
+          </div>
+        </div>
+      `).join('');
+      lucide.createIcons();
+    }
+
+    function resolveComplaint(id) {
+      const client = clients[currentClientId];
+      if (!client || !Array.isArray(client.complaints)) return;
+      client.complaints = client.complaints.filter(c => c.id !== id);
+      saveAllClients();
+      renderComplaintsList();
+      showToast("Complaint marked as resolved!", "check");
+    }
+
+    function switchTab(tab) {
+      document.querySelectorAll('.tab-view').forEach(el => el.classList.add('hidden'));
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.remove('bg-indigo-600', 'text-white', 'shadow-md');
+        btn.classList.add('text-slate-300');
+      });
+
+      const activeView = document.getElementById(`view-${tab}`);
+      const activeNav = document.getElementById(`nav-${tab}`);
+      if (activeView) activeView.classList.remove('hidden');
+      if (activeNav) {
+        activeNav.classList.add('bg-indigo-600', 'text-white', 'shadow-md');
+        activeNav.classList.remove('text-slate-300');
+      }
+
+      if (tab === 'standee') {
+        updateDynamicQRTabUI();
+      }
+
+      lucide.createIcons();
+    }
+
+    function showToast(msg, iconName = "check-circle2") {
+      const toast = document.getElementById('toast');
+      const toastMsg = document.getElementById('toast-msg');
+      const toastIcon = document.getElementById('toast-icon');
+
+      if (!toast || !toastMsg) return;
+
+      toastMsg.textContent = msg;
+      if (toastIcon) {
+        toastIcon.setAttribute('data-lucide', iconName);
+      }
+      lucide.createIcons();
+
+      toast.classList.remove('translate-y-20', 'opacity-0', 'pointer-events-none');
+      setTimeout(() => {
+        toast.classList.add('translate-y-20', 'opacity-0', 'pointer-events-none');
+      }, 2500);
+    }
+  </script>
+</body>
+</html>
