@@ -1,0 +1,5 @@
+{
+  "name": "PS AI Solution - Client Review Engine",
+  "description": "Multi-client autonomous review engine with an agency admin hub, customer feedback funnel, and QR standee generator.",
+  "requestFramePermissions": []
+}
