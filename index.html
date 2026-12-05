@@ -7,9 +7,6 @@
   <meta name="description" content="Multi-client autonomous review engine with an agency admin hub, customer feedback funnel, and QR standee generator." />
   <meta property="og:title" content="PS AI Solution - Client Review Engine" />
   <meta property="og:description" content="Multi-client autonomous review engine with an agency admin hub, customer feedback funnel, and QR standee generator." />
-  <meta name="description" content="Multi-client autonomous review engine with an agency admin hub, customer feedback funnel, and QR standee generator." />
-  <meta property="og:title" content="PS AI Solution - Client Review Engine" />
-  <meta property="og:description" content="Multi-client autonomous review engine with an agency admin hub, customer feedback funnel, and QR standee generator." />
   
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -37,8 +34,8 @@
     }
   </script>
   
-  <!-- Lucide Icons CDN -->
-  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Lucide Icons (Bundled Locally) -->
+  <script type="module" src="/src/lucide-init.ts"></script>
   <!-- Canvas Confetti CDN -->
   <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
   <!-- QRCode.js Library -->
@@ -160,10 +157,10 @@
     </div>
   </div>
 
-  <main class="flex-1 max-w-7xl mx-auto w-full px-4 sm:px-6 py-6">
+  <main class="flex-1 max-w-7xl mx-auto w-full px-4 sm:px-6 pt-6 pb-20">
 
     <!-- Toast Notification -->
-    <div id="toast" class="fixed bottom-6 right-6 z-50 transform translate-y-20 opacity-0 pointer-events-none transition-all duration-300 flex items-center gap-3 bg-slate-800 border border-slate-700 text-white px-5 py-3 rounded-xl shadow-2xl">
+    <div id="toast" class="fixed bottom-14 right-6 z-50 transform translate-y-20 opacity-0 pointer-events-none transition-all duration-300 flex items-center gap-3 bg-slate-800 border border-slate-700 text-white px-5 py-3 rounded-xl shadow-2xl">
       <i id="toast-icon" data-lucide="check-circle2" class="w-5 h-5 text-emerald-400"></i>
       <span id="toast-msg" class="text-sm font-medium text-slate-200">Action Successful!</span>
     </div>
@@ -173,7 +170,7 @@
       
       <div class="bg-gradient-to-r from-surface-800 via-indigo-950/40 to-surface-800 border border-slate-800 rounded-2xl p-5 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 shadow-sm">
         <div class="flex items-center gap-3.5">
-          <div id="active-biz-avatar" class="w-12 h-12 rounded-xl bg-gradient-to-tr from-indigo-500 to-emerald-400 flex items-center justify-center text-white font-extrabold text-xl shadow-md">
+          <div id="active-biz-avatar" class="w-12 h-12 rounded-xl bg-gradient-to-tr from-indigo-500 to-emerald-400 flex items-center justify-center text-white font-extrabold text-xl shadow-md overflow-hidden flex-shrink-0">
             S
           </div>
           <div>
@@ -246,6 +243,7 @@
                 <option value="clinic">Clinic & Healthcare</option>
                 <option value="retail">Retail Store & Supermarket</option>
                 <option value="hospitality">Hospitality & Travel</option>
+                <option value="hotel">Hotel & Guest House</option>
                 <option value="education">Education & Coaching</option>
                 <option value="realestate">Real Estate & Property</option>
                 <option value="professional">Professional Services</option>
@@ -296,6 +294,73 @@
                 placeholder="https://g.page/r/.../review or https://search.google.com/local/writereview?placeid=..."
                 class="w-full bg-slate-900 border border-slate-700 rounded-xl pl-9 pr-3.5 py-2.5 text-xs sm:text-sm text-white focus:outline-none focus:ring-2 focus:ring-indigo-500 transition font-mono" />
               <i data-lucide="link-2" class="w-4 h-4 text-slate-400 absolute left-3 top-3"></i>
+            </div>
+          </div>
+
+          <!-- Portal Header Branding (Dynamic Logo & Semi-Transparent Banner) -->
+          <div class="bg-slate-900/70 rounded-xl p-4 border border-slate-800 space-y-3.5">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <i data-lucide="image" class="w-4 h-4 text-indigo-400"></i>
+                <span class="text-xs font-semibold text-white">Portal Header Branding (Logo & Banner)</span>
+              </div>
+              <span class="text-[10px] text-slate-400">Updates Customer Funnel header live</span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <!-- Business Logo -->
+              <div class="space-y-1.5">
+                <div class="flex items-center justify-between">
+                  <label class="block text-[11px] font-medium text-slate-300">Business Logo (Replaces Default Icon)</label>
+                  <button type="button" id="btn-clear-logo" onclick="clearBrandingImage('logo')" class="hidden text-[10px] text-rose-400 hover:text-rose-300 font-medium">Remove</button>
+                </div>
+                <div class="flex gap-1.5">
+                  <input type="url" id="admin-logo-url" oninput="handleClientFieldEdit()" placeholder="Paste logo image URL..."
+                    class="flex-1 min-w-0 bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:ring-1 focus:ring-indigo-500" />
+                  <label class="px-2.5 py-1.5 bg-indigo-600/20 hover:bg-indigo-600/35 text-indigo-300 border border-indigo-500/30 rounded-lg text-[11px] font-semibold cursor-pointer flex items-center gap-1 transition flex-shrink-0">
+                    <i data-lucide="upload" class="w-3 h-3"></i>
+                    <span>Upload</span>
+                    <input type="file" id="admin-logo-file" accept="image/png,image/jpeg,image/webp,.png,.jpg,.jpeg,.webp" onchange="handleBrandingFileUpload(this, 'logo')" class="hidden" />
+                  </label>
+                </div>
+                <p class="text-[10px] text-slate-400">Max size: 300 KB (Logo) / 500 KB (Photo) • PNG, JPG, WEBP only</p>
+                <p id="admin-logo-error" class="hidden text-[10px] text-rose-400 font-medium leading-snug"></p>
+              </div>
+
+              <!-- Header Banner -->
+              <div class="space-y-1.5">
+                <div class="flex items-center justify-between">
+                  <label class="block text-[11px] font-medium text-slate-300">Header Banner Background</label>
+                  <button type="button" id="btn-clear-banner" onclick="clearBrandingImage('banner')" class="hidden text-[10px] text-rose-400 hover:text-rose-300 font-medium">Remove</button>
+                </div>
+                <div class="flex gap-1.5">
+                  <input type="url" id="admin-banner-url" oninput="handleClientFieldEdit()" placeholder="Paste banner image URL..."
+                    class="flex-1 min-w-0 bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:ring-1 focus:ring-indigo-500" />
+                  <label class="px-2.5 py-1.5 bg-indigo-600/20 hover:bg-indigo-600/35 text-indigo-300 border border-indigo-500/30 rounded-lg text-[11px] font-semibold cursor-pointer flex items-center gap-1 transition flex-shrink-0">
+                    <i data-lucide="upload" class="w-3 h-3"></i>
+                    <span>Upload</span>
+                    <input type="file" id="admin-banner-file" accept="image/png,image/jpeg,image/webp,.png,.jpg,.jpeg,.webp" onchange="handleBrandingFileUpload(this, 'banner')" class="hidden" />
+                  </label>
+                </div>
+                <p class="text-[10px] text-slate-400">Max size: 300 KB (Logo) / 500 KB (Photo) • PNG, JPG, WEBP only</p>
+                <p id="admin-banner-error" class="hidden text-[10px] text-rose-400 font-medium leading-snug"></p>
+              </div>
+            </div>
+
+            <!-- Banner Transparency Control -->
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+              <label for="admin-banner-opacity" class="text-[11px] text-slate-400 flex items-center gap-1.5">
+                <i data-lucide="sliders" class="w-3 h-3 text-indigo-400"></i>
+                Banner Visibility (15% Overlay – 100% Full Clear)
+              </label>
+              <div class="flex items-center gap-2">
+                <input type="range" id="admin-banner-opacity" min="15" max="100" value="35" oninput="handleClientFieldEdit()" class="w-24 sm:w-28 accent-indigo-500 cursor-pointer" />
+                <span id="admin-banner-opacity-val" class="text-[11px] font-mono text-indigo-300 w-9 text-right">35%</span>
+                <button type="button" id="btn-banner-full-clear" onclick="setBannerFullClear()"
+                  class="px-2 py-0.5 rounded-md text-[10px] font-semibold border border-emerald-500/30 bg-emerald-500/10 text-emerald-300 hover:bg-emerald-500/25 transition">
+                  100% Clear
+                </button>
+              </div>
             </div>
           </div>
 
@@ -380,24 +445,54 @@
     <section id="view-funnel" class="tab-view hidden">
       <div class="max-w-md mx-auto">
         
-        <div class="bg-surface-800 border-4 border-slate-700/80 rounded-[2.5rem] shadow-2xl p-5 sm:p-6 relative overflow-hidden">
+        <div class="bg-surface-800 border-4 border-slate-700/80 rounded-[2.5rem] shadow-2xl relative overflow-hidden">
           
-          <div class="w-28 h-4 bg-slate-900 rounded-full mx-auto mb-5 flex items-center justify-center">
-            <div class="w-10 h-1 bg-slate-700 rounded-full"></div>
-          </div>
+          <!-- DEDICATED BRANDING HEADER (SEPARATED FROM FEEDBACK FORM) -->
+          <header id="funnel-brand-header" class="relative overflow-hidden border-b border-slate-700/80 bg-gradient-to-br from-indigo-950 via-slate-900 to-slate-950 px-5 pt-4 pb-6 text-center">
+            <!-- Customizable Semi-Transparent Banner Layer -->
+            <img id="funnel-banner-img" src="" alt="Business Header Banner"
+              onerror="this.classList.add('hidden')"
+              class="hidden absolute inset-0 w-full h-full object-cover object-center pointer-events-none select-none transition-opacity duration-300"
+              style="opacity: 0.35;" />
 
-          <div class="text-center space-y-1 mb-5">
-            <div id="funnel-avatar-initial" class="w-16 h-16 rounded-2xl bg-gradient-to-tr from-indigo-500 to-emerald-400 mx-auto flex items-center justify-center text-white text-2xl font-black shadow-lg shadow-indigo-500/20 mb-2">
-              S
+            <!-- High-Contrast Dark Scrim Overlay (Fades to 0% at 100% Clear Visibility) -->
+            <div id="funnel-banner-scrim" class="absolute inset-0 bg-gradient-to-b from-slate-950/55 via-slate-950/70 to-slate-950/90 pointer-events-none transition-opacity duration-300"></div>
+
+            <!-- Subtle Ambient Highlight -->
+            <div id="funnel-banner-glow" class="absolute -top-12 left-1/2 -translate-x-1/2 w-56 h-24 rounded-full bg-indigo-500/20 blur-2xl pointer-events-none transition-opacity duration-300"></div>
+
+            <!-- Header Foreground Content -->
+            <div class="relative z-10 flex flex-col items-center">
+              <!-- Device Notch -->
+              <div class="w-28 h-4 bg-slate-950/90 border border-slate-800/80 rounded-full mx-auto mb-5 flex items-center justify-center">
+                <div class="w-10 h-1 bg-slate-700 rounded-full"></div>
+              </div>
+
+              <!-- Dynamic Business Logo Container (Replaces Default Icon) -->
+              <div id="funnel-logo-container" class="w-[4.5rem] h-[4.5rem] rounded-2xl bg-slate-900/95 ring-2 ring-white/20 shadow-xl shadow-black/40 overflow-hidden flex items-center justify-center mb-3">
+                <img id="funnel-logo-img" src="" alt="Business Logo"
+                  onerror="this.classList.add('hidden'); document.getElementById('funnel-avatar-initial').classList.remove('hidden');"
+                  class="hidden w-full h-full object-contain bg-white p-1.5" />
+                <div id="funnel-avatar-initial" class="w-full h-full bg-gradient-to-tr from-indigo-500 to-emerald-400 flex items-center justify-center text-white text-2xl font-black">
+                  S
+                </div>
+              </div>
+
+              <!-- High-Contrast Business Name & Verified Label -->
+              <h3 id="funnel-biz-title" class="text-lg sm:text-xl font-extrabold text-white tracking-tight leading-snug drop-shadow-sm px-2">
+                Shankar N Modi Bakers Zone
+              </h3>
+              <p class="mt-1.5 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-950/75 border border-slate-700/80 text-[11px] font-medium text-slate-200 shadow-sm">
+                <i data-lucide="check-check" class="w-3.5 h-3.5 text-emerald-400"></i>
+                <span>Verified Customer Feedback Portal</span>
+              </p>
             </div>
-            <h3 id="funnel-biz-title" class="text-lg font-bold text-white tracking-tight">Shankar N Modi Bakers Zone</h3>
-            <p class="text-xs text-slate-400 flex items-center justify-center gap-1">
-              <i data-lucide="check-check" class="w-3.5 h-3.5 text-emerald-400"></i> Verified Customer Feedback Portal
-            </p>
-          </div>
+          </header>
 
-          <!-- Rating Selector -->
-          <div class="bg-slate-900/90 rounded-2xl p-4 border border-slate-800/80 text-center mb-5">
+          <!-- FEEDBACK FORM BODY (CLEANLY SEPARATED BELOW BRAND HEADER) -->
+          <div class="p-5 sm:p-6 bg-surface-800">
+            <!-- Rating Selector -->
+            <div class="bg-slate-900/90 rounded-2xl p-4 border border-slate-800/80 text-center mb-5">
             <p class="text-xs font-semibold text-slate-300 uppercase tracking-wider mb-2">How was your visit today?</p>
             
             <div class="flex items-center justify-center gap-2 py-1" id="funnel-stars-container">
@@ -423,7 +518,14 @@
           <!-- POSITIVE FLOW (4-5 Stars) -->
           <div id="flow-positive" class="space-y-4">
             <div>
-              <span class="text-xs font-medium text-slate-300 mb-2 block">What stood out most?</span>
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <span class="text-xs font-medium text-slate-300">What stood out most?</span>
+                <div class="flex items-center gap-2 text-[11px]">
+                  <span id="funnel-selected-count" class="text-indigo-300 font-semibold"></span>
+                  <button type="button" id="btn-select-all-tags" onclick="selectAllFunnelTags()" class="text-emerald-400 hover:text-emerald-300 font-medium transition">Select All</button>
+                  <button type="button" id="btn-clear-tags" onclick="clearFunnelTags()" class="hidden text-slate-400 hover:text-white transition">Clear</button>
+                </div>
+              </div>
               <div id="funnel-chips-selection" class="flex flex-wrap gap-1.5"></div>
             </div>
 
@@ -513,6 +615,7 @@
             </form>
           </div>
 
+          </div>
         </div>
       </div>
     </section>
@@ -626,6 +729,14 @@
 
   </main>
 
+  <!-- ==================== PERSISTENT FIXED WHITE-LABEL FOOTER ==================== -->
+  <footer id="white-label-footer" class="fixed bottom-0 inset-x-0 z-40 bg-surface-900/95 backdrop-blur-md border-t border-slate-800/90 px-4 py-2.5 shadow-[0_-4px_20px_rgba(0,0,0,0.35)]">
+    <div class="max-w-7xl mx-auto flex items-center justify-center gap-1.5 text-xs text-slate-300">
+      <i data-lucide="sparkles" class="w-3.5 h-3.5 text-indigo-400"></i>
+      <span>Powered by <strong class="font-semibold text-white tracking-wide">PS AI Solutions</strong></span>
+    </div>
+  </footer>
+
   <!-- ==================== MODAL: ADD NEW BUSINESS CLIENT ==================== -->
   <div id="new-client-modal" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm hidden flex items-center justify-center p-4">
     <div class="bg-surface-800 border border-slate-700 w-full max-w-lg rounded-2xl p-6 shadow-2xl space-y-4">
@@ -664,6 +775,7 @@
               <option value="clinic">Clinic & Healthcare</option>
               <option value="retail">Retail Store</option>
               <option value="hospitality">Hospitality & Travel</option>
+              <option value="hotel">Hotel & Guest House</option>
               <option value="education">Education & Coaching</option>
               <option value="realestate">Real Estate & Property</option>
               <option value="professional">Professional Services</option>
@@ -705,6 +817,12 @@
   <script>
     const PRODUCTION_NETLIFY_URL = "https://incandescent-licorice-e4d1cc.netlify.app";
 
+    function renderLucideIcons() {
+      if (window.lucide && typeof window.lucide.createIcons === 'function') {
+        window.lucide.createIcons();
+      }
+    }
+
     const CATEGORY_TAGS = {
       bakery: ["Fresh Pastries", "Polite Staff", "Custom Birthday Cakes", "Clean & Hygienic", "Value for Money", "Crispy Patties"],
       restaurant: ["Authentic Flavor", "Courteous Hospitality", "Fast Serving", "Super Ambiance", "Family Friendly", "Delicious Food"],
@@ -713,6 +831,7 @@
       clinic: ["Caring Doctors", "Painless Treatment", "Zero Wait Time", "Spotless Hygiene", "Clear Consultation", "Experienced Staff"],
       retail: ["Wide Variety", "Genuine Prices", "Helpful Staff", "Organized Aisles", "Fast Billing", "Quality Products"],
       hospitality: ["Clean & Cozy Rooms", "Warm Hospitality", "Smooth Check-in", "Great Location", "Helpful Staff", "Value for Money"],
+      hotel: ["Clean & Spacious Rooms", "Comfortable Beds", "24x7 Helpful Staff", "Quick Check-in", "Peaceful Stay", "Safe & Family Friendly"],
       education: ["Experienced Faculty", "Clear Concepts", "Personal Attention", "Result-Oriented", "Supportive Mentors", "Great Study Material"],
       realestate: ["Transparent Dealing", "Genuine Properties", "Smooth Documentation", "Helpful Advisors", "On-Time Handover", "Trusted Guidance"],
       professional: ["Expert Advice", "Timely Delivery", "Transparent Pricing", "Responsive Team", "High Professionalism", "Reliable Support"],
@@ -720,6 +839,12 @@
       petcare: ["Gentle & Caring Staff", "Clean & Safe Space", "Happy & Relaxed Pets", "Expert Grooming", "Hygienic Facility", "Loving Attention"],
       general: ["Top-Notch Quality", "Courteous Staff", "Punctual Service", "Clean & Professional", "Value for Money", "Highly Recommended"]
     };
+
+    function formatCategoryDisplay(cat) {
+      if (!cat) return "BUSINESS";
+      if (String(cat).toLowerCase() === "hotel") return "HOTEL & GUEST HOUSE";
+      return String(cat).toUpperCase();
+    }
 
     function detectSmartCategory(catStr, bizName = "") {
       const s = ((catStr || "") + " " + (bizName || "")).toLowerCase();
@@ -729,7 +854,8 @@
       if (s.includes("salon") || s.includes("spa") || s.includes("beauty") || s.includes("hair") || s.includes("makeup")) return "salon";
       if (s.includes("clinic") || s.includes("doctor") || s.includes("hospital") || s.includes("dental") || s.includes("health")) return "clinic";
       if (s.includes("store") || s.includes("retail") || s.includes("mart") || s.includes("shop") || s.includes("supermarket")) return "retail";
-      if (s.includes("hospitality") || s.includes("travel") || s.includes("hotel") || s.includes("resort") || s.includes("tour") || s.includes("stay")) return "hospitality";
+      if (s.includes("hotel") || s.includes("guest house") || s.includes("guesthouse") || s.includes("lodge") || s.includes("homestay") || s.includes("motel") || s.includes("inn")) return "hotel";
+      if (s.includes("hospitality") || s.includes("travel") || s.includes("resort") || s.includes("tour") || s.includes("stay")) return "hospitality";
       if (s.includes("education") || s.includes("coach") || s.includes("tuition") || s.includes("academy") || s.includes("institute") || s.includes("school") || s.includes("class")) return "education";
       if (s.includes("realestate") || s.includes("real estate") || s.includes("property") || s.includes("builder") || s.includes("realtor") || s.includes("housing")) return "realestate";
       if (s.includes("professional") || s.includes("consult") || s.includes("legal") || s.includes("tax") || s.includes("agency") || s.includes("account") || s.includes("ca ")) return "professional";
@@ -751,6 +877,9 @@
         email: "owner.modibakers@gmail.com",
         web3formsKey: "",
         googleUrl: "",
+        logoUrl: "",
+        bannerUrl: "",
+        bannerOpacity: 35,
         shieldEnabled: true,
         tags: ["Fresh Pastries", "Polite Staff", "Custom Birthday Cakes", "Clean & Hygienic", "Value for Money", "Crispy Patties"],
         footer: "Table #1 • Shankar N Modi Bakers",
@@ -765,6 +894,9 @@
         email: "rahulbakers@gmail.com",
         web3formsKey: "",
         googleUrl: "",
+        logoUrl: "",
+        bannerUrl: "",
+        bannerOpacity: 35,
         shieldEnabled: true,
         tags: ["Choco Truffle", "Fast Delivery", "Hygienic Kitchen", "Super Soft Bread", "Polite Behavior"],
         footer: "Counter #1 • Rahul Bakers",
@@ -794,8 +926,124 @@
     let selectedLang = "hinglish";
     let selectedTone = "enthusiastic";
     let currentSelectedTags = [];
+    let currentShuffledFunnelTags = [];
     let draftVariationIndex = 0;
     let currentGeneratedDrafts = [];
+    let currentDraftRecipes = [];
+    let recentOpenerIds = [];
+    let recentClauseIds = [];
+    let recentCloserIds = [];
+    let recentReviewFingerprints = [];
+    const FUNNEL_SCAN_HISTORY_KEY = 'ps_ai_funnel_last_scan_v1';
+
+    function shuffleArray(arr) {
+      const copy = [...(arr || [])];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function loadLastScanState(clientId) {
+      try {
+        const raw = localStorage.getItem(FUNNEL_SCAN_HISTORY_KEY);
+        if (!raw) return null;
+        const map = JSON.parse(raw);
+        return (map && clientId && map[clientId]) ? map[clientId] : null;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function saveLastScanState(clientId, state) {
+      if (!clientId) return;
+      try {
+        const raw = localStorage.getItem(FUNNEL_SCAN_HISTORY_KEY);
+        const map = raw ? JSON.parse(raw) : {};
+        map[clientId] = state;
+        localStorage.setItem(FUNNEL_SCAN_HISTORY_KEY, JSON.stringify(map));
+      } catch (e) {}
+    }
+
+    function pickRandomExcluding(options, excludedValue) {
+      const pool = options.filter(item => item !== excludedValue);
+      const source = pool.length > 0 ? pool : options;
+      return source[Math.floor(Math.random() * source.length)];
+    }
+
+    function updateLanguageButtonsUI(lang) {
+      ['hinglish', 'english', 'hindi'].forEach(l => {
+        const btn = document.getElementById(`lang-${l}`);
+        if (!btn) return;
+        if (l === lang) {
+          btn.className = "px-2.5 py-1 text-xs rounded-lg font-medium bg-indigo-600 text-white";
+        } else {
+          btn.className = "px-2.5 py-1 text-xs rounded-lg font-medium text-slate-400 hover:text-white";
+        }
+      });
+    }
+
+    function updateToneButtonsUI(tone) {
+      ['enthusiastic', 'concise', 'family'].forEach(t => {
+        const btn = document.getElementById(`tone-${t}`);
+        if (!btn) return;
+        if (t === tone) {
+          btn.className = "px-2 py-0.5 rounded-lg font-medium bg-indigo-600 text-white";
+        } else {
+          btn.className = "px-2 py-0.5 rounded-lg font-medium text-slate-400 hover:text-white";
+        }
+      });
+    }
+
+    function randomizeFunnelFrontScreen(client) {
+      if (!client) return;
+      const prev = loadLastScanState(client.id) || {};
+
+      // 1. Auto-shuffled Language (rotates cleanly away from last scan while remaining random)
+      selectedLang = pickRandomExcluding(['hinglish', 'english', 'hindi'], prev.lastLang);
+      updateLanguageButtonsUI(selectedLang);
+
+      // 2. Auto-shuffled Tone (Lively, Short, or Family)
+      selectedTone = pickRandomExcluding(['enthusiastic', 'concise', 'family'], prev.lastTone);
+      updateToneButtonsUI(selectedTone);
+
+      // 3. Auto-shuffled "What stood out most?" chips display order
+      const baseTags = (client.tags && client.tags.length > 0)
+        ? [...client.tags]
+        : getDefaultTagsForCategory(client.category, client.name);
+
+      let shuffled = shuffleArray(baseTags);
+      if (shuffled.length > 1 && Array.isArray(prev.lastChipOrder) && shuffled.join('|') === prev.lastChipOrder.join('|')) {
+        shuffled = shuffleArray(baseTags);
+        if (shuffled.join('|') === prev.lastChipOrder.join('|')) {
+          shuffled = [...shuffled.slice(1), shuffled[0]];
+        }
+      }
+      currentShuffledFunnelTags = shuffled;
+
+      // 4. Automatically pre-select 1 or 2 random chips (avoid repeating identical previous pre-selection)
+      const preselectCount = shuffled.length <= 1 ? shuffled.length : (Math.random() < 0.5 ? 1 : 2);
+      const prevSelectedKey = Array.isArray(prev.lastSelectedTags) ? [...prev.lastSelectedTags].sort().join('|') : '';
+      let pickedTags = shuffleArray(shuffled).slice(0, preselectCount);
+      if (shuffled.length > preselectCount && [...pickedTags].sort().join('|') === prevSelectedKey) {
+        const altPool = shuffled.filter(t => !(prev.lastSelectedTags || []).includes(t));
+        if (altPool.length >= preselectCount) {
+          pickedTags = shuffleArray(altPool).slice(0, preselectCount);
+        } else if (altPool.length > 0) {
+          pickedTags = [altPool[0], ...shuffleArray(shuffled.filter(t => t !== altPool[0])).slice(0, preselectCount - 1)];
+        }
+      }
+      currentSelectedTags = pickedTags;
+
+      // 5. Seed anti-repeat draft history from previous scan/load so no two consecutive scans match
+      currentDraftRecipes = [];
+      draftVariationIndex = Math.floor(Math.random() * 1000);
+      recentOpenerIds = Array.isArray(prev.lastOpenerIds) ? [...prev.lastOpenerIds] : [];
+      recentClauseIds = Array.isArray(prev.lastClauseIds) ? [...prev.lastClauseIds] : [];
+      recentCloserIds = Array.isArray(prev.lastCloserIds) ? [...prev.lastCloserIds] : [];
+      recentReviewFingerprints = Array.isArray(prev.lastDrafts) ? [...prev.lastDrafts] : [];
+    }
 
     function saveAllClients() {
       try {
@@ -923,7 +1171,7 @@
       syncActiveClientView();
       updateDynamicQRTabUI();
       generateAIDrafts(false);
-      lucide.createIcons();
+      renderLucideIcons();
     }
 
     function exitPreviewMode() {
@@ -1027,13 +1275,16 @@
           </div>
         `;
       }).join('');
-      lucide.createIcons();
+      renderLucideIcons();
     }
 
     function switchClient(id) {
       if (!clients[id] || isOwnerMode) return;
       currentClientId = id;
       draftVariationIndex = 0;
+      resetReviewHistory();
+      setUploadInlineError('logo', '');
+      setUploadInlineError('banner', '');
       renderClientDropdown();
       renderClientsDirectoryGrid();
       syncActiveClientView();
@@ -1046,7 +1297,7 @@
       const client = clients[currentClientId];
       if (!client) return;
 
-      currentSelectedTags = (client.tags && client.tags.length > 0) ? client.tags.slice(0, 2) : [];
+      randomizeFunnelFrontScreen(client);
 
       const titleDisplay = document.getElementById('active-biz-title-display');
       if (titleDisplay) titleDisplay.textContent = client.name;
@@ -1058,14 +1309,14 @@
       if (slugBadge) slugBadge.textContent = `slug: ${client.id}`;
 
       const catDisplay = document.getElementById('active-biz-cat-display');
-      if (catDisplay) catDisplay.textContent = (client.category || 'BUSINESS').toUpperCase();
+      if (catDisplay) catDisplay.textContent = formatCategoryDisplay(client.category);
 
       document.getElementById('admin-biz-name').value = client.name;
       document.getElementById('admin-biz-slug').value = client.id;
       document.getElementById('slug-preview').textContent = client.id;
       
       const categorySelect = document.getElementById('admin-category');
-      const standardCats = ['bakery', 'restaurant', 'gym', 'salon', 'clinic', 'retail', 'hospitality', 'education', 'realestate', 'professional', 'events', 'petcare'];
+      const standardCats = ['bakery', 'restaurant', 'gym', 'salon', 'clinic', 'retail', 'hospitality', 'hotel', 'education', 'realestate', 'professional', 'events', 'petcare'];
       if (standardCats.includes((client.category || '').toLowerCase())) {
         categorySelect.value = client.category.toLowerCase();
         document.getElementById('admin-custom-cat-box').classList.add('hidden');
@@ -1088,9 +1339,17 @@
       document.getElementById('admin-shield-toggle').checked = client.shieldEnabled !== false;
       document.getElementById('complaint-inbox-email-label').textContent = client.email || 'Not configured';
 
+      const logoInput = document.getElementById('admin-logo-url');
+      if (logoInput) logoInput.value = client.logoUrl || "";
+      const bannerInput = document.getElementById('admin-banner-url');
+      if (bannerInput) bannerInput.value = client.bannerUrl || "";
+      const bannerOpacityInput = document.getElementById('admin-banner-opacity');
+      if (bannerOpacityInput) bannerOpacityInput.value = String(client.bannerOpacity ?? 35);
+
       document.getElementById('funnel-biz-title').textContent = client.name;
-      document.getElementById('funnel-avatar-initial').textContent = client.name.charAt(0);
       document.getElementById('standee-preview-biz').textContent = client.name;
+
+      renderBrandingUI(client);
 
       renderTagsList();
       renderFunnelChips();
@@ -1114,17 +1373,20 @@
           </button>
         </span>
       `).join('');
-      lucide.createIcons();
+      renderLucideIcons();
     }
 
     function removeTag(index) {
       const client = clients[currentClientId];
       if (!client || !client.tags) return;
-      client.tags.splice(index, 1);
+      const [removed] = client.tags.splice(index, 1);
+      if (removed) {
+        currentSelectedTags = currentSelectedTags.filter(t => t !== removed);
+      }
       saveAllClients();
       renderTagsList();
       renderFunnelChips();
-      generateAIDrafts();
+      generateAIDrafts(false);
     }
 
     function addCustomTag() {
@@ -1163,14 +1425,17 @@
         customBox.classList.add('hidden');
         client.category = catSelect.value;
         client.tags = getDefaultTagsForCategory(client.category, client.name);
-        currentSelectedTags = client.tags.slice(0, 2);
+        currentShuffledFunnelTags = shuffleArray(client.tags);
+        const preCount = currentShuffledFunnelTags.length <= 1 ? currentShuffledFunnelTags.length : (Math.random() < 0.5 ? 1 : 2);
+        currentSelectedTags = shuffleArray(currentShuffledFunnelTags).slice(0, preCount);
+        currentDraftRecipes = [];
         saveAllClients();
         renderTagsList();
         renderFunnelChips();
         generateAIDrafts();
       }
       const catDisplay = document.getElementById('active-biz-cat-display');
-      if (catDisplay) catDisplay.textContent = (client.category || 'BUSINESS').toUpperCase();
+      if (catDisplay) catDisplay.textContent = formatCategoryDisplay(client.category);
       saveAllClients();
     }
 
@@ -1183,7 +1448,10 @@
       if (val) {
         client.category = val;
         client.tags = getDefaultTagsForCategory(val, client.name);
-        currentSelectedTags = client.tags.slice(0, 2);
+        currentShuffledFunnelTags = shuffleArray(client.tags);
+        const preCount = currentShuffledFunnelTags.length <= 1 ? currentShuffledFunnelTags.length : (Math.random() < 0.5 ? 1 : 2);
+        currentSelectedTags = shuffleArray(currentShuffledFunnelTags).slice(0, preCount);
+        currentDraftRecipes = [];
         const catDisplay = document.getElementById('active-biz-cat-display');
         if (catDisplay) catDisplay.textContent = val.toUpperCase();
         saveAllClients();
@@ -1193,38 +1461,96 @@
       }
     }
 
+    function resetReviewHistory() {
+      currentDraftRecipes = [];
+      recentOpenerIds = [];
+      recentClauseIds = [];
+      recentCloserIds = [];
+      recentReviewFingerprints = [];
+    }
+
     function renderFunnelChips() {
       const client = clients[currentClientId];
       const container = document.getElementById('funnel-chips-selection');
       if (!container || !client) return;
 
-      const tags = client.tags && client.tags.length > 0 
+      const baseTags = client.tags && client.tags.length > 0 
         ? client.tags 
         : getDefaultTagsForCategory(client.category, client.name);
 
+      // Keep the shuffled order for this scan while syncing any newly added or removed admin tags
+      const synced = currentShuffledFunnelTags.filter(t => baseTags.includes(t));
+      const added = baseTags.filter(t => !synced.includes(t));
+      currentShuffledFunnelTags = synced.length > 0 ? [...synced, ...added] : shuffleArray(baseTags);
+      const tags = currentShuffledFunnelTags;
+
+      currentSelectedTags = currentSelectedTags.filter(t => tags.includes(t));
+
       container.innerHTML = tags.map(tag => {
         const isSelected = currentSelectedTags.includes(tag);
+        const safeTag = escapeHtml(tag);
         return `
-          <button type="button" onclick="toggleFunnelTag('${tag.replace(/'/g, "\\'")}')" 
-            class="px-2.5 py-1 rounded-full text-xs transition border ${
+          <button type="button" data-tag="${safeTag}" onclick="toggleFunnelTag(this.dataset.tag)" 
+            class="px-2.5 py-1 rounded-full text-xs transition border flex items-center gap-1 ${
               isSelected 
-                ? 'bg-indigo-600 text-white border-indigo-500 shadow-sm' 
+                ? 'bg-indigo-600 text-white border-indigo-400 shadow-sm shadow-indigo-600/30 font-medium' 
                 : 'bg-slate-900/90 text-slate-300 border-slate-700/80 hover:border-slate-500'
             }">
-            ${tag}
+            ${isSelected ? '<i data-lucide="check" class="w-3 h-3 text-emerald-300"></i>' : ''}
+            <span>${safeTag}</span>
           </button>
         `;
       }).join('');
+
+      const countEl = document.getElementById('funnel-selected-count');
+      const clearBtn = document.getElementById('btn-clear-tags');
+      const selectAllBtn = document.getElementById('btn-select-all-tags');
+      if (countEl) {
+        countEl.textContent = currentSelectedTags.length > 0
+          ? `${currentSelectedTags.length}/${tags.length} selected`
+          : 'Auto highlights';
+      }
+      if (clearBtn) {
+        clearBtn.classList.toggle('hidden', currentSelectedTags.length === 0);
+      }
+      if (selectAllBtn) {
+        selectAllBtn.classList.toggle('hidden', currentSelectedTags.length === tags.length);
+      }
+      renderLucideIcons();
     }
 
     function toggleFunnelTag(tag) {
+      if (!tag) return;
+      const prevCount = currentSelectedTags.length;
       if (currentSelectedTags.includes(tag)) {
         currentSelectedTags = currentSelectedTags.filter(t => t !== tag);
       } else {
         currentSelectedTags.push(tag);
       }
+      if ((prevCount <= 1 && currentSelectedTags.length > 1) || (prevCount > 1 && currentSelectedTags.length <= 1)) {
+        currentDraftRecipes = [];
+      }
       renderFunnelChips();
-      generateAIDrafts();
+      generateAIDrafts(false);
+    }
+
+    function selectAllFunnelTags() {
+      const client = clients[currentClientId];
+      if (!client) return;
+      const tags = client.tags && client.tags.length > 0
+        ? client.tags
+        : getDefaultTagsForCategory(client.category, client.name);
+      currentSelectedTags = [...tags];
+      currentDraftRecipes = [];
+      renderFunnelChips();
+      generateAIDrafts(false);
+    }
+
+    function clearFunnelTags() {
+      currentSelectedTags = [];
+      currentDraftRecipes = [];
+      renderFunnelChips();
+      generateAIDrafts(false);
     }
 
     function selectStar(rating) {
@@ -1250,7 +1576,7 @@
           btn.innerHTML = `<i data-lucide="star" class="w-8 h-8 text-slate-600"></i>`;
         }
       });
-      lucide.createIcons();
+      renderLucideIcons();
 
       const client = clients[currentClientId];
       const isShieldOn = client ? client.shieldEnabled !== false : true;
@@ -1258,6 +1584,8 @@
       if (rating >= 4 || !isShieldOn) {
         if (positiveFlow) positiveFlow.classList.remove('hidden');
         if (negativeFlow) negativeFlow.classList.add('hidden');
+        currentDraftRecipes = [];
+        generateAIDrafts(false);
       } else {
         if (positiveFlow) positiveFlow.classList.add('hidden');
         if (negativeFlow) negativeFlow.classList.remove('hidden');
@@ -1275,135 +1603,971 @@
 
     function setLang(lang) {
       selectedLang = lang;
-      draftVariationIndex = 0;
-      ['hinglish', 'english', 'hindi'].forEach(l => {
-        const btn = document.getElementById(`lang-${l}`);
-        if (!btn) return;
-        if (l === lang) {
-          btn.className = "px-2.5 py-1 text-xs rounded-lg font-medium bg-indigo-600 text-white";
-        } else {
-          btn.className = "px-2.5 py-1 text-xs rounded-lg font-medium text-slate-400 hover:text-white";
-        }
-      });
+      draftVariationIndex = Math.floor(Math.random() * 1000);
+      resetReviewHistory();
+      updateLanguageButtonsUI(lang);
       generateAIDrafts(false);
     }
 
     function setReviewTone(tone) {
       selectedTone = tone;
-      draftVariationIndex = 0;
-      ['enthusiastic', 'concise', 'family'].forEach(t => {
-        const btn = document.getElementById(`tone-${t}`);
-        if (!btn) return;
-        if (t === tone) {
-          btn.className = "px-2 py-0.5 rounded-lg font-medium bg-indigo-600 text-white";
-        } else {
-          btn.className = "px-2 py-0.5 rounded-lg font-medium text-slate-400 hover:text-white";
-        }
-      });
+      draftVariationIndex = Math.floor(Math.random() * 1000);
+      resetReviewHistory();
+      updateToneButtonsUI(tone);
       generateAIDrafts(false);
     }
 
-    function buildReviewPool(lang, tone, ctx) {
-      const { bizName, tag1, tag2, note, noteHi, catHinglish, catEnglish, catHindi } = ctx;
-      const n = note ? `${note}. ` : "";
-      const nEnd = note ? ` ${note}.` : "";
-      const nHi = noteHi ? `${noteHi}। ` : "";
-      const nHiEnd = noteHi ? ` ${noteHi}।` : "";
+    function joinTagsNaturally(tags, lang) {
+      if (!tags || tags.length === 0) return "";
+      if (tags.length === 1) return tags[0];
+      const conj = lang === 'hindi' ? ' और ' : (lang === 'hinglish' ? ' aur ' : ' and ');
+      if (tags.length === 2) return `${tags[0]}${conj}${tags[1]}`;
+      const head = tags.slice(0, -1).join(', ');
+      const oxford = lang === 'english' ? ', and ' : conj;
+      return `${head}${oxford}${tags[tags.length - 1]}`;
+    }
 
+    function rotateTagsForOption(tags, offset) {
+      if (!tags || tags.length <= 1) return [...(tags || [])];
+      const shift = offset % tags.length;
+      return [...tags.slice(shift), ...tags.slice(0, shift)];
+    }
+
+    function splitTagsBalanced(tags, lang) {
+      if (!tags || tags.length === 0) return { all: "", partA: "", partB: "", count: 0 };
+      const all = joinTagsNaturally(tags, lang);
+      if (tags.length === 1) {
+        return { all, partA: tags[0], partB: "", count: 1 };
+      }
+      const splitPoint = Math.ceil(tags.length / 2);
+      const firstHalf = tags.slice(0, splitPoint);
+      const secondHalf = tags.slice(splitPoint);
+      return {
+        all,
+        partA: joinTagsNaturally(firstHalf, lang),
+        partB: joinTagsNaturally(secondHalf, lang),
+        count: tags.length
+      };
+    }
+
+    function formatCustomNote(note, lang, styleIdx) {
+      if (!note) return "";
+      const clean = note.replace(/[.!।]+$/, '').trim();
+      if (!clean) return "";
+      if (lang === 'hindi') {
+        const forms = [
+          `${clean}।`,
+          `खास बात: ${clean}।`,
+          `साथ ही ${clean}।`,
+          `एक और अच्छी बात—${clean}।`
+        ];
+        return forms[styleIdx % forms.length];
+      }
+      if (lang === 'hinglish') {
+        const forms = [
+          `${clean}.`,
+          `Ek aur highlight: ${clean}.`,
+          `Also, ${clean}.`,
+          `Plus, ${clean}.`
+        ];
+        return forms[styleIdx % forms.length];
+      }
+      const forms = [
+        `${clean}.`,
+        `Also worth noting: ${clean}.`,
+        `On top of that, ${clean}.`,
+        `A special mention: ${clean}.`
+      ];
+      return forms[styleIdx % forms.length];
+    }
+
+    function pickDistinctIndices(poolLength, count, recentList) {
+      const allIndices = Array.from({ length: poolLength }, (_, i) => i);
+      const fresh = allIndices.filter(i => !recentList.includes(i));
+      const stale = allIndices.filter(i => recentList.includes(i));
+
+      const shuffleArr = (arr) => {
+        const copy = [...arr];
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+      };
+
+      const ordered = [...shuffleArr(fresh), ...shuffleArr(stale)];
+      return ordered.slice(0, Math.min(count, poolLength));
+    }
+
+    function getCategoryInsights(catKey, lang) {
+      const bank = {
+        gym: {
+          hinglish: [
+            "Machines bilkul smooth chalti hain aur workout floor hamesha clean rehta hai.",
+            "Training environment kaafi motivating hai aur roz aane ka mann karta hai.",
+            "Equipment well-maintained hai aur cardio se strength zone tak sab systematic hai.",
+            "Proper guidance aur positive energy ki wajah se workout sessions super effective rehte hain."
+          ],
+          english: [
+            "The equipment is super well-maintained and the workout floor stays spotless.",
+            "The training atmosphere is genuinely motivating and keeps you consistent.",
+            "From weights to cardio, every zone feels organized and thoughtfully set up.",
+            "The energy on the floor and helpful guidance make every session worthwhile."
+          ],
+          hindi: [
+            "यहाँ की मशीनें आधुनिक व अच्छी स्थिति में हैं और वर्कआउट एरिया बिल्कुल साफ रहता है।",
+            "ट्रेनिंग का माहौल बेहद ऊर्जावान और प्रेरणादायक है।",
+            "कार्डियो से लेकर स्ट्रेंथ ज़ोन तक हर सेक्शन व्यवस्थित और आरामदायक है।",
+            "सही मार्गदर्शन और सकारात्मक माहौल के कारण हर वर्कआउट सत्र असरदार रहता है।"
+          ]
+        },
+        bakery: {
+          hinglish: [
+            "Har ek item bilkul fresh, soft aur mouth-watering taste ke saath milta hai.",
+            "Freshly baked aroma aur quality ingredients har bite mein feel hote hain.",
+            "Presentation neat hai aur har treat bilkul oven-fresh serve hoti hai.",
+            "Taste aur freshness ka level hamesha consistent aur lajawab rehta hai."
+          ],
+          english: [
+            "Everything tastes freshly baked with rich flavor in every single bite.",
+            "You can tell they use fresh ingredients and take real pride in their baking.",
+            "Every treat looks appetizing, tastes super fresh, and hits the right balance.",
+            "The aroma, freshness, and consistent quality keep us coming back."
+          ],
+          hindi: [
+            "यहाँ के सभी आइटम एकदम ताज़ा, मुलायम और बेहद स्वादिष्ट मिलते हैं।",
+            "ताज़ी बेकिंग की खुशबू और बढ़िया सामग्री हर बाइट में महसूस होती है।",
+            "प्रेजेंटेशन साफ-सुथरा है और हर चीज़ एकदम फ्रेश सर्व की जाती है।",
+            "स्वाद और ताज़गी की क्वालिटी हमेशा बेहतरीन और भरोसेमंद रहती है।"
+          ]
+        },
+        restaurant: {
+          hinglish: [
+            "Khane ka authentic taste aur welcoming ambience dono hi dil jeet lete hain.",
+            "Har dish bilkul garma-garam, flavorful aur perfectly spiced serve hui.",
+            "Portions generous hain aur dining atmosphere super comfortable laga.",
+            "Taste, presentation aur service timing—teeno cheezein on-point thin."
+          ],
+          english: [
+            "The flavors are rich and authentic, and the dining vibe feels super inviting.",
+            "Every dish arrived hot, freshly prepared, and seasoned just right.",
+            "Generous portions paired with a relaxed ambiance made the meal memorable.",
+            "From plating to taste and pacing, everything came together seamlessly."
+          ],
+          hindi: [
+            "यहाँ के खाने का असली स्वाद और सुखद माहौल दोनों ही दिल जीत लेते हैं।",
+            "हर डिश गरमा-गरम, ताज़ी और बिल्कुल संतुलित मसालों के साथ परोसी गई।",
+            "मात्रा बढ़िया है और बैठने का वातावरण बेहद आरामदायक लगा।",
+            "स्वाद, प्रस्तुति और समय पर सर्विस—तीनों ही काबिले-तारीफ रहीं।"
+          ]
+        },
+        salon: {
+          hinglish: [
+            "Stylists kaafi experienced hain aur hygiene standards bilkul top-class hain.",
+            "Pura session relaxing raha aur result exactly meri expectations ke hisaab se mila.",
+            "Products genuine use kiye jate hain aur har step detail mein handle hota hai.",
+            "Comfort, cleanliness aur styling finish—sab kuch bilkul professional laga."
+          ],
+          english: [
+            "The stylists really listen to what you want and maintain spotless hygiene.",
+            "The entire session felt relaxing, unhurried, and left a crisp finish.",
+            "They use genuine products and pay attention to every little detail.",
+            "Clean setup, skilled hands, and results that genuinely boost your confidence."
+          ],
+          hindi: [
+            "यहाँ के स्टाइलिस्ट बेहद अनुभवी हैं और साफ-सफाई का पूरा ध्यान रखा जाता है।",
+            "पूरा सेशन बहुत आरामदायक रहा और परिणाम उम्मीद से भी बेहतर मिला।",
+            "असली प्रोडक्ट्स का इस्तेमाल होता है और हर बारीकी पर ध्यान दिया जाता है।",
+            "आराम, स्वच्छता और प्रोफेशनल फिनिश—सब कुछ शानदार रहा।"
+          ]
+        },
+        clinic: {
+          hinglish: [
+            "Doctor aur staff dono bohot patient, caring aur reassuring hain.",
+            "Har cheez calmly explain ki gayi aur clinic mein spotless hygiene maintain hai.",
+            "Appointment handling smooth rahi aur bilkul comfortable feel hua.",
+            "Proper diagnosis aur polite care ki wajah se pura trust ban jata hai."
+          ],
+          english: [
+            "The doctors and staff are genuinely compassionate, gentle, and thorough.",
+            "Everything was explained clearly in a calm, spotless clinical environment.",
+            "Appointments run smoothly and they make patients feel completely at ease.",
+            "Their attentive care and clear guidance immediately inspire confidence."
+          ],
+          hindi: [
+            "डॉक्टर और स्टाफ दोनों बेहद विनम्र, सहयोगी और देखभाल करने वाले हैं।",
+            "हर बात को सरलता से समझाया गया और क्लिनिक में उत्कृष्ट स्वच्छता है।",
+            "अपॉइंटमेंट की प्रक्रिया आसान रही और पूरा अनुभव बेहद आरामदायक था।",
+            "सटीक परामर्श और संवेदनशील देखभाल से पूरा भरोसा बनता है।"
+          ]
+        },
+        retail: {
+          hinglish: [
+            "Collection kaafi updated hai aur pricing bhi bilkul fair aur transparent hai.",
+            "Store well-organized hai aur billing counter par bilkul time waste nahi hota.",
+            "Staff bina pressure dale genuinely helpful suggestions deta hai.",
+            "Quality products aur smooth shopping experience ek hi jagah mil jata hai."
+          ],
+          english: [
+            "The selection is well-curated with genuinely fair pricing across the board.",
+            "Everything is neatly organized and checkout is impressively quick.",
+            "The staff gives helpful recommendations without ever feeling pushy.",
+            "Great product quality paired with a smooth, hassle-free shopping trip."
+          ],
+          hindi: [
+            "यहाँ बेहतरीन कलेक्शन है और कीमतें भी बिल्कुल वाजिब व पारदर्शी हैं।",
+            "स्टोर सुव्यवस्थित है और बिलिंग की प्रक्रिया भी काफी तेज है।",
+            "स्टाफ बिना किसी दबाव के सही और उपयोगी सुझाव देता है।",
+            "बढ़िया क्वालिटी के उत्पाद और सहज शॉपिंग अनुभव एक साथ मिलता है।"
+          ]
+        },
+        hospitality: {
+          hinglish: [
+            "Stay bilkul cozy raha aur hospitality team har chhoti zaroorat ka dhyaan rakhti hai.",
+            "Check-in se checkout tak sab kuch smooth, clean aur stress-free tha.",
+            "Rooms comfortable hain aur warm welcome se trip aur memorable ban gayi.",
+            "Comfort, cleanliness aur service ka balance bilkul kamaal ka tha."
+          ],
+          english: [
+            "Our stay felt effortless thanks to the cozy comfort and warm hospitality.",
+            "From check-in to checkout, everything ran smoothly and felt spotless.",
+            "The rooms were inviting and the attentive team made our trip memorable.",
+            "Thoughtful touches and genuine warmth made us feel right at home."
+          ],
+          hindi: [
+            "हमारा ठहराव बेहद आरामदायक रहा और स्टाफ हर छोटी जरूरत का ध्यान रखता है।",
+            "चेक-इन से चेक-आउट तक सब कुछ सहज, साफ-सुथरा और तनाव-मुक्त रहा।",
+            "कमरे आरामदायक हैं और आत्मीय स्वागत ने यात्रा को यादगार बना दिया।",
+            "सुविधा, स्वच्छता और मेहमाननवाज़ी का संतुलन लाजवाब था।"
+          ]
+        },
+        hotel: {
+          hinglish: [
+            "Rooms bilkul spotless, airy aur fresh linen ke saath properly maintained the.",
+            "Check-in super quick raha aur 24x7 staff bohot polite aur helpful laga.",
+            "Shant atmosphere aur comfortable beds ki wajah se neend aur stay dono badhiya rahe.",
+            "Clean washrooms, safe surroundings aur ghar jaisa warm welcome mila."
+          ],
+          english: [
+            "The rooms were spotless, spacious, and thoughtfully maintained with fresh linens.",
+            "Check-in was effortless and the round-the-clock staff was genuinely helpful.",
+            "Peaceful ambiance and super comfortable beds made for a restful stay.",
+            "Spotless bathrooms, safe surroundings, and warm hospitality made us feel right at home."
+          ],
+          hindi: [
+            "कमरे बिल्कुल साफ-सुथरे, हवादार और ताज़ी बेडशीट के साथ बेहद अच्छे से मेंटेन थे।",
+            "चेक-इन प्रक्रिया बेहद आसान रही और स्टाफ हर समय विनम्र व मददगार लगा।",
+            "शांत वातावरण और आरामदायक बिस्तर की वजह से ठहरने का अनुभव बेहद सुकून भरा रहा।",
+            "साफ बाथरूम, सुरक्षित माहौल और घर जैसे अपनापन ने दिल जीत लिया।"
+          ]
+        },
+        education: {
+          hinglish: [
+            "Mentors har concept crystal-clear samjhate hain aur doubts patiently solve karte hain.",
+            "Learning environment supportive hai aur regular feedback se real improvement dikhta hai.",
+            "Study approach structured hai jisse confidence aur results dono boost hote hain.",
+            "Teachers ki dedication aur personal guidance sach mein fark laati hai."
+          ],
+          english: [
+            "The faculty explains every concept clearly and answers doubts with patience.",
+            "The learning environment is encouraging and drives steady, real progress.",
+            "Their structured teaching approach builds both clarity and confidence.",
+            "Dedicated mentorship and personal attention truly set this place apart."
+          ],
+          hindi: [
+            "शिक्षक हर विषय को बेहद सरलता से समझाते हैं और सभी शंकाओं का समाधान करते हैं।",
+            "पढ़ाई का माहौल सहयोगी है और नियमित मार्गदर्शन से वास्तविक सुधार दिखता है।",
+            "व्यवस्थित शिक्षण पद्धति से समझ और आत्मविश्वास दोनों बढ़ते हैं।",
+            "समर्पित मेंटर्स और व्यक्तिगत ध्यान इसे वास्तव में खास बनाते हैं।"
+          ]
+        },
+        realestate: {
+          hinglish: [
+            "Puri property dealing bilkul transparent rahi aur har document properly verify karwaya gaya.",
+            "Team ne bina rush kiye genuine options dikhaye aur har step par guide kiya.",
+            "Clear communication aur timely updates ki wajah se decision lena easy ho gaya.",
+            "Honest advice aur smooth coordination ne pura process stress-free bana diya."
+          ],
+          english: [
+            "Every step of the property process was transparent, organized, and stress-free.",
+            "The advisors showed genuine options and guided us clearly through paperwork.",
+            "Honest communication and timely updates made a big decision feel easy.",
+            "Trustworthy guidance and smooth coordination from first visit to handover."
+          ],
+          hindi: [
+            "पूरी प्रॉपर्टी प्रक्रिया बेहद पारदर्शी रही और दस्तावेज़ों का काम आसानी से पूरा हुआ।",
+            "टीम ने सही विकल्प दिखाए और हर चरण पर स्पष्ट मार्गदर्शन दिया।",
+            "स्पष्ट संवाद और समय पर अपडेट से सही निर्णय लेना बहुत आसान हो गया।",
+            "ईमानदार सलाह और सुचारू समन्वय ने पूरे अनुभव को तनाव-मुक्त बना दिया।"
+          ]
+        },
+        professional: {
+          hinglish: [
+            "Kaam bilkul time par, clear communication aur high accuracy ke saath deliver hua.",
+            "Team knowledgeable hai aur har query ka prompt aur practical solution deti hai.",
+            "Process smooth aur transparent raha—bina kisi hidden hassle ke.",
+            "Professionalism aur commitment to quality har interaction mein dikhti hai."
+          ],
+          english: [
+            "Everything was delivered on time with sharp attention to detail and clear updates.",
+            "The team is deeply knowledgeable and quick to provide practical solutions.",
+            "The workflow felt seamless, transparent, and completely dependable.",
+            "Genuine professionalism and follow-through shine in every interaction."
+          ],
+          hindi: [
+            "काम बिल्कुल समय पर, स्पष्ट संवाद और उच्च सटीकता के साथ पूरा किया गया।",
+            "टीम बेहद जानकार है और हर सवाल का त्वरित व व्यावहारिक समाधान देती है।",
+            "पूरी प्रक्रिया सहज, पारदर्शी और भरोसेमंद रही।",
+            "हर स्तर पर प्रोफेशनलिज़्म और गुणवत्ता के प्रति समर्पण साफ दिखता है।"
+          ]
+        },
+        events: {
+          hinglish: [
+            "Planning se execution tak har detail smoothly manage hui aur sab guests impress ho gaye.",
+            "Decor creative tha aur puri team energetic aur punctual rahi.",
+            "Timing, coordination aur vibe—sab kuch seamlessly sync mein tha.",
+            "Unhone celebration ko bilkul stress-free aur unforgettable bana diya."
+          ],
+          english: [
+            "Every detail from planning to execution came together effortlessly.",
+            "Creative presentation, punctual coordination, and guests couldn't stop praising it.",
+            "The pacing, energy, and setup turned the occasion into a lasting memory.",
+            "They handled everything seamlessly so we could simply enjoy the moment."
+          ],
+          hindi: [
+            "योजना से लेकर आयोजन तक हर विवरण बखूबी संभाला गया और सभी मेहमान खुश हो गए।",
+            "सजावट रचनात्मक थी और पूरी टीम समय की पाबंद व ऊर्जावान रही।",
+            "तालमेल, समय प्रबंधन और माहौल—सब कुछ एकदम सटीक रहा।",
+            "उन्होंने पूरे आयोजन को तनाव-मुक्त और हमेशा के लिए यादगार बना दिया।"
+          ]
+        },
+        petcare: {
+          hinglish: [
+            "Pets ko bilkul pyaar, patience aur spotless cleanliness ke saath handle kiya jata hai.",
+            "Mera pet bilkul calm, happy aur well-cared-for feel kar raha tha.",
+            "Staff gentle hai aur hygiene ka standard dekh kar pura sukoon milta hai.",
+            "Har furry friend ko genuinely family jaisi care milti hai."
+          ],
+          english: [
+            "They handle pets with genuine affection, patience, and spotless cleanliness.",
+            "My pet looked completely relaxed, happy, and well cared for throughout.",
+            "Such a gentle team and a super hygienic space that gives real peace of mind.",
+            "You can immediately feel how much they truly love caring for animals."
+          ],
+          hindi: [
+            "यहाँ पालतू जानवरों की देखभाल पूरे स्नेह, धैर्य और साफ-सफाई के साथ की जाती है।",
+            "मेरा पालतू बिल्कुल शांत, खुश और सुरक्षित महसूस कर रहा था।",
+            "स्टाफ का व्यवहार बेहद कोमल है और स्वच्छता देखकर पूरा सुकून मिलता है।",
+            "हर पालतू को यहाँ परिवार के सदस्य जैसा प्यार और ध्यान मिलता है।"
+          ]
+        },
+        general: {
+          hinglish: [
+            "Quality, cleanliness aur customer care—teeno ka standard bilkul impressive hai.",
+            "Har chhoti detail par dhyaan diya jata hai jisse visit super smooth rehta hai.",
+            "Team ka welcoming attitude aur consistent quality sach mein standout hai.",
+            "Experience bilkul hassle-free, genuine aur paisa vasool raha."
+          ],
+          english: [
+            "The attention to quality, cleanliness, and customer care really stands out.",
+            "Every small detail is thoughtfully handled, making the whole visit effortless.",
+            "Consistent standards and a genuinely warm team make all the difference.",
+            "A smooth, dependable, and thoroughly satisfying experience from start to finish."
+          ],
+          hindi: [
+            "क्वालिटी, साफ-सफाई और ग्राहक सेवा—तीनों का स्तर बेहद प्रभावशाली है।",
+            "हर छोटी बारीकी पर ध्यान दिया जाता है जिससे पूरा अनुभव सहज रहता है।",
+            "टीम का विनम्र व्यवहार और लगातार बढ़िया क्वालिटी इसे खास बनाते हैं।",
+            "पूरा अनुभव बेहद संतोषजनक, भरोसेमंद और पैसा वसूल रहा।"
+          ]
+        }
+      };
+      const catEntry = bank[catKey] || bank.general;
+      return catEntry[lang] || catEntry.english;
+    }
+
+    function getReviewComponentBank(lang, tone) {
       if (lang === 'hinglish') {
         if (tone === 'concise') {
-          return [
-            `${bizName} mein badhiya experience raha. ${tag1} aur ${tag2} dono top-notch hain.${nEnd} 5/5!`,
-            `Great service at ${bizName}! ${tag1} sabse best laga.${nEnd} Worth visiting!`,
-            `${bizName} bilkul clean aur reliable hai. ${tag1} & ${tag2} — full marks!${nEnd}`,
-            `Short & sweet: ${bizName} is awesome! ${tag1} kaafi impressive tha.${nEnd} Recommended.`,
-            `${bizName} par quick aur smooth experience mila. ${tag1} aur ${tag2} dono zabardast.${nEnd}`,
-            `Loved ${bizName}! Best for ${tag1} and ${tag2}.${nEnd} Definitely coming back.`
-          ];
+          return {
+            openers: [
+              (b) => `${b} mein badhiya experience raha.`,
+              (b) => `Great visit to ${b}!`,
+              (b) => `${b} bilkul solid aur reliable jagah hai.`,
+              (b) => `Short & sweet: ${b} truly impressed me!`,
+              (b) => `${b} par quick aur smooth service mili.`,
+              (b) => `Aaj ${b} try kiya aur maza aa gaya.`,
+              (b) => `${b} sach mein kaafi achha hai.`,
+              (b) => `Super happy with my visit to ${b}!`,
+              (b) => `${b} ka experience expected se bhi better tha.`,
+              (b) => `Clean, quick aur trustworthy—that's ${b}.`,
+              (b) => `${b} definitely worth visiting hai.`,
+              (b) => `Really liked ${b} today!`
+            ],
+            tagSingle: [
+              (t) => `Yahan ka ${t.all} sabse best laga.`,
+              (t) => `Specially ${t.all} bilkul top-notch tha.`,
+              (t) => `${t.all} ne pura mood set kar diya.`,
+              (t) => `Sabse zyada ${t.all} pasand aaya.`,
+              (t) => `${t.all} ke liye full marks bante hain.`,
+              (t) => `Inka ${t.all} sach mein standout hai.`
+            ],
+            tagMulti: [
+              (t) => `Yahan ka ${t.all} sab kuch top-notch tha.`,
+              (t) => `Specially ${t.all} ne dil jeet liya.`,
+              (t) => `${t.all}—sab ekdum on-point mile.`,
+              (t) => `Mujhe ${t.partA} bahut pasand aaya, aur ${t.partB} bhi kamaal ka tha.`,
+              (t) => `${t.partA} bilkul solid tha, saath mein ${t.partB} ne experience aur badhiya bana diya.`,
+              (t) => `Highlights rahe: ${t.all}.`,
+              (t) => `${t.partA} se lekar ${t.partB} tak sab zabardast laga.`,
+              (t) => `Best part tha ${t.all}!`,
+              (t) => `${t.all} sabhi cheezein expectations se upar rahin.`,
+              (t) => `Inka ${t.partA} lajawab hai aur ${t.partB} bhi full marks deserve karta hai.`
+            ],
+            closers5: [
+              "Full 5/5!",
+              "100% recommended!",
+              "Definitely coming back.",
+              "Zaroor try karein!",
+              "Clear 5 stars! ⭐",
+              "Paisa vasool experience!",
+              "Totally worth it!",
+              "Aankh band karke recommend karunga.",
+              "Will visit again soon!",
+              "Top pick in the area!"
+            ],
+            closers4: [
+              "Solid 4/5 experience!",
+              "Really good overall, worth a visit.",
+              "Achha experience raha, dobara zaroor aaunga.",
+              "Kaafi satisfied hoon, recommended!",
+              "Very good quality and service.",
+              "Definitely worth checking out!"
+            ]
+          };
         }
         if (tone === 'family') {
-          return [
-            `Aaj apni family ke saath ${bizName} gaya tha aur sabko bahut pasand aaya! ${tag1} aur ${tag2} ki wajah se environment kaafi comfortable laga. ${n}Family visits ke liye perfect jagah hai.`,
-            `${bizName} ek bahut hi warm aur family-friendly jagah hai. Ghar ke sabhi members ko ${tag1} aur ${tag2} kaafi pasand aaya. ${n}Zaroor dobara aayenge!`,
-            `Family ke saath time spend karne ke liye ${bizName} best choice hai. Staff sabke saath bahut polite aur respectful hai, aur ${tag1} bhi kamaal ka tha. ${n}Highly recommended for families!`,
-            `Hum aksar apni family ke saath ${bizName} aate hain aur har baar experience shandaar rehta hai. ${tag1} aur ${tag2} hamesha consistent rehte hain. ${n}Truly trustworthy!`,
-            `Visited ${bizName} with family today—atmosphere bilkul welcoming aur hygienic tha. Specially ${tag1} sabko bahut achha laga. ${n}Great place for all age groups!`,
-            `Agar aap family ke saath ek achhi aur reliable jagah dhundh rahe hain, toh ${bizName} zaroor try karein. ${tag1} aur ${tag2} dono hi dil jeet lete hain.${nEnd}`
-          ];
+          return {
+            openers: [
+              (b) => `Aaj apni family ke saath ${b} visit kiya aur sabko bahut pasand aaya!`,
+              (b) => `${b} ek bahut hi warm aur family-friendly jagah hai.`,
+              (b) => `Family ke saath quality time spend karne ke liye ${b} best choice hai.`,
+              (b) => `Hum aksar apni family ke saath ${b} aate hain aur har baar experience shandaar rehta hai.`,
+              (b) => `Weekend par parents aur bachon ke saath ${b} gaye the, aur sab khush ho gaye.`,
+              (b) => `Agar aap family ke saath ek safe aur reliable jagah dhundh rahe hain, toh ${b} perfect hai.`,
+              (b) => `${b} ka welcoming atmosphere dekh kar ghar ke sabhi members ko kaafi comfortable laga.`,
+              (b) => `Puri family ke saath ${b} par bahut hi pleasant visit raha.`,
+              (b) => `Bachon se lekar badon tak, ${b} sabhi age groups ko kaafi pasand aaya.`,
+              (b) => `Family outing ke liye ${b} choose karke bilkul sahi decision liya.`,
+              (b) => `${b} mein har baar wahi respect, warmth aur comfort milta hai.`,
+              (b) => `Visited ${b} with my whole family today and everyone left smiling!`
+            ],
+            tagSingle: [
+              (t) => `Ghar ke sabhi members ko specially ${t.all} bahut pasand aaya.`,
+              (t) => `${t.all} ki wajah se pura family visit kaafi memorable ban gaya.`,
+              (t) => `Sabse zyada ${t.all} ne sabka dil jeet liya.`,
+              (t) => `Yahan ka ${t.all} family visits ko aur bhi comfortable bana deta hai.`,
+              (t) => `Parents aur bachon sabhi ne ${t.all} ki khoob tareef ki.`,
+              (t) => `${t.all} bilkul consistent aur trustworthy laga.`
+            ],
+            tagMulti: [
+              (t) => `Ghar ke sabhi members ko ${t.all} kaafi pasand aaya.`,
+              (t) => `${t.partA} ki wajah se environment super comfortable laga, aur ${t.partB} ne sabka dil jeet liya.`,
+              (t) => `Yahan ka ${t.all} family visits ke liye bilkul ideal banata hai.`,
+              (t) => `Sabne ${t.partA} ki khoob tareef ki, aur saath hi ${t.partB} bhi kamaal ka tha.`,
+              (t) => `Chahe ${t.partA} ho ya ${t.partB}, har cheez mein genuine care dikhi.`,
+              (t) => `Humari family ke liye sabse bade highlights rahe ${t.all}.`,
+              (t) => `${t.partA} bilkul top-class tha aur ${t.partB} ne pure outing ko aur special bana diya.`,
+              (t) => `Yahan ${t.all} sab kuch itne achhe se maintain kiya jata hai ki sabhi comfortable feel karte hain.`,
+              (t) => `Parents ko ${t.partA} bahut achha laga aur baaki sabne ${t.partB} ko khoob enjoy kiya.`,
+              (t) => `Ek hi jagah par ${t.all} milna family visits ko stress-free bana deta hai.`
+            ],
+            closers5: [
+              "Family visits ke liye 100% recommended! ⭐",
+              "Zaroor apni family ke saath dobara aayenge!",
+              "Truly trustworthy aur welcoming jagah hai!",
+              "Full 5 stars from our entire family!",
+              "All age groups ke liye perfect spot hai!",
+              "Dil se recommend karta hoon sabhi families ko!",
+              "Hamara go-to family place ban gaya hai ab!",
+              "Safe, warm aur bilkul 5-star layak experience!",
+              "Next family outing bhi yahin plan karenge!",
+              "Highly recommended for a happy family time! 🌟"
+            ],
+            closers4: [
+              "Family ke saath achha time spend hua, zaroor visit karein!",
+              "Kaafi comfortable aur family-friendly jagah hai, 4 stars!",
+              "Ghar walon ko pasand aaya, aage bhi aayenge.",
+              "Good, reliable choice for families!",
+              "Pleasant family visit raha overall.",
+              "Recommended for a relaxed family outing!"
+            ]
+          };
         }
-        // enthusiastic (Lively)
-        return [
-          `${bizName} sach mein is area ki best jagah hai! ${catHinglish} ${tag1} aur ${tag2} ne pura experience next-level bana diya! ${n}Full 5 stars, highly recommended! 🔥`,
-          `Aaj ${bizName} visit kiya aur dil khush ho gaya! ${tag1} bilkul lajawab tha aur ${tag2} ne maza double kar diya. ${n}Ek baar zaroor try karna! ✨`,
-          `Hands down one of the best experiences at ${bizName}! Yahan ka ${tag1} aur ${tag2} dono hi solid hain. ${catHinglish} ${n}Totally worth it! 💯`,
-          `${bizName} ka vibe aur quality dono hi kamaal ke hain! Specially ${tag1} bahut pasand aaya aur ${tag2} bhi top-notch tha. ${n}Will surely visit again! ⭐`,
-          `Super impressed with ${bizName}! ${catHinglish} ${tag1} aur ${tag2} ke liye full marks bante hain. ${n}Must-visit spot in town! 🙌`,
-          `Zabardast experience raha ${bizName} par! Staff super friendly hai aur ${tag1} bilkul genuine laga. ${n}${tag2} makes it a clear 5-star place! 🌟`
-        ];
+        // hinglish enthusiastic (Lively)
+        return {
+          openers: [
+            (b) => `${b} sach mein is area ki best jagah hai!`,
+            (b) => `Aaj ${b} visit kiya aur sach mein dil khush ho gaya!`,
+            (b) => `Hands down one of the best experiences at ${b}!`,
+            (b) => `${b} ka vibe aur quality dono hi next-level hain!`,
+            (b) => `Super impressed with ${b}—har cheez bilkul kamaal ki thi!`,
+            (b) => `Zabardast experience raha ${b} par!`,
+            (b) => `Bohot time baad ${b} jaisi genuine aur awesome jagah mili!`,
+            (b) => `${b} ne aaj meri expectations ko completely beat kar diya!`,
+            (b) => `Ek dum paisa vasool aur memorable visit raha ${b} mein!`,
+            (b) => `Agar quality chahiye toh ${b} se better koi option nahi hai!`,
+            (b) => `Just visited ${b} and honestly blown away by the experience!`,
+            (b) => `${b} par jaakar bilkul maza aa gaya—pure 10/10 vibes!`
+          ],
+          tagSingle: [
+            (t) => `Yahan ka ${t.all} bilkul lajawab tha aur pura experience elevate kar diya!`,
+            (t) => `Specially ${t.all} ne mujhe sabse zyada impress kiya!`,
+            (t) => `Inka ${t.all} sach mein top-notch hai—bilkul miss nahi karna chahiye!`,
+            (t) => `${t.all} ki quality dekh kar maza hi aa gaya!`,
+            (t) => `Jo baat sabse alag lagi woh tha inka ${t.all}!`,
+            (t) => `${t.all} ke liye toh bina soche full marks bante hain!`
+          ],
+          tagMulti: [
+            (t) => `Yahan ka ${t.all} ne pura experience next-level bana diya!`,
+            (t) => `${t.partA} bilkul lajawab tha aur ${t.partB} ne maza double kar diya!`,
+            (t) => `Specially ${t.all} sab kuch itna solid tha ki dil khush ho gaya!`,
+            (t) => `Mujhe ${t.partA} bahut pasand aaya, aur upar se ${t.partB} bhi ekdum top-notch tha!`,
+            (t) => `${t.partA} se lekar ${t.partB} tak—har ek cheez mein perfection dikhi!`,
+            (t) => `Sabse bade highlights rahe ${t.all}, jinhone visit ko unforgettable bana diya!`,
+            (t) => `Inka ${t.partA} kamaal ka hai, aur ${t.partB} ise baaki sabse alag banata hai!`,
+            (t) => `Ek saath ${t.all} milna aajkal rare hai, aur yahan sab 10/10 tha!`,
+            (t) => `Dil jeet liya inke ${t.partA} ne, saath hi ${t.partB} bhi bilkul outstanding raha!`,
+            (t) => `${t.all}—sabhi cheezein bilkul expected se upar aur super impressive rahin!`
+          ],
+          closers5: [
+            "Full 5 stars, highly recommended! 🔥",
+            "Ek baar zaroor try karna, regret nahi hoga! ✨",
+            "Totally worth every single star! 💯",
+            "Will surely visit again very soon! ⭐",
+            "Must-visit spot in town—don't miss it! 🙌",
+            "Clear 5-star jagah hai, doston ko bhi recommend karunga! 🌟",
+            "10/10 experience—definitely coming back for more!",
+            "Aankh band karke 5 stars deta hoon! 🔥",
+            "Mera new favorite spot ban gaya hai! ✨",
+            "Big thumbs up to the entire team! 👍"
+          ],
+          closers4: [
+            "Bahut badhiya experience raha—solid 4 stars! ⭐",
+            "Kaafi pasand aaya, dobara zaroor visit karunga! 🙌",
+            "Really happy with the visit, definitely worth trying!",
+            "Great vibes and quality overall—recommended! ✨",
+            "Achha experience mila, doston ko bhi suggest karunga!",
+            "Worth a visit for sure—well done team! 👍"
+          ]
+        };
       }
 
       if (lang === 'hindi') {
         if (tone === 'concise') {
-          return [
-            `${bizName} में बहुत अच्छा अनुभव रहा। ${tag1} और ${tag2} दोनों बेहतरीन हैं।${nHiEnd} 5 स्टार!`,
-            `${bizName} की सर्विस शानदार है। खासकर ${tag1} बहुत पसंद आया।${nHiEnd} जरूर जाएं!`,
-            `साफ-सफाई और क्वालिटी में ${bizName} नंबर वन है। ${tag1} व ${tag2} लाजवाब!${nHiEnd}`,
-            `${bizName} पर बढ़िया और तेज सर्विस मिली। ${tag1} वाकई काबिले-तारीफ है।${nHiEnd}`,
-            `बेहतरीन अनुभव! ${bizName} में ${tag1} और ${tag2} दोनों उम्मीद से बेहतर रहे।${nHiEnd}`,
-            `${bizName} बहुत ही विश्वसनीय जगह है। ${tag1} के लिए पूरे 5 स्टार!${nHiEnd}`
-          ];
+          return {
+            openers: [
+              (b) => `${b} में बहुत अच्छा अनुभव रहा।`,
+              (b) => `${b} की सर्विस वाकई शानदार है।`,
+              (b) => `क्वालिटी और भरोसे में ${b} बेहतरीन है।`,
+              (b) => `${b} पर बढ़िया और सहज अनुभव मिला।`,
+              (b) => `आज ${b} गया था और अनुभव कमाल का रहा।`,
+              (b) => `${b} एक बहुत ही विश्वसनीय जगह है।`,
+              (b) => `${b} में आकर वाकई अच्छा लगा।`,
+              (b) => `संक्षेप में कहें तो ${b} लाजवाब है!`,
+              (b) => `${b} का स्तर उम्मीद से बेहतर निकला।`,
+              (b) => `बढ़िया सर्विस और माहौल—${b} वाकई खास है।`,
+              (b) => `${b} पर जाकर पूरा संतोष मिला।`,
+              (b) => `${b} की क्वालिटी ने दिल जीत लिया।`
+            ],
+            tagSingle: [
+              (t) => `खासकर ${t.all} बहुत पसंद आया।`,
+              (t) => `यहाँ का ${t.all} वाकई काबिले-तारीफ है।`,
+              (t) => `${t.all} बिल्कुल बेहतरीन लगा।`,
+              (t) => `सबसे अच्छा ${t.all} रहा।`,
+              (t) => `${t.all} के लिए पूरे अंक बनते हैं।`,
+              (t) => `इनका ${t.all} सबसे अलग और बढ़िया है।`
+            ],
+            tagMulti: [
+              (t) => `यहाँ का ${t.all} सब कुछ बेहतरीन है।`,
+              (t) => `खासतौर पर ${t.all} बहुत पसंद आए।`,
+              (t) => `${t.partA} बहुत बढ़िया लगा और ${t.partB} भी लाजवाब रहा।`,
+              (t) => `${t.all}—हर चीज़ उम्मीद से बेहतर मिली।`,
+              (t) => `${t.partA} के साथ-साथ ${t.partB} ने भी अनुभव खास बना दिया।`,
+              (t) => `प्रमुख खूबियाँ रहीं: ${t.all}।`,
+              (t) => `${t.partA} से लेकर ${t.partB} तक सब कुछ शानदार था।`,
+              (t) => `यहाँ का ${t.partA} बेहतरीन है और ${t.partB} भी काबिले-तारीफ है।`,
+              (t) => `${t.all} सब कुछ एकदम सटीक और उच्च स्तर का है।`,
+              (t) => `मुझे ${t.all} बेहद पसंद आए।`
+            ],
+            closers5: [
+              "पूरे 5 स्टार! ⭐",
+              "जरूर जाएं!",
+              "100% रेकमेंडेड!",
+              "दोबारा जरूर आएंगे।",
+              "पैसा वसूल अनुभव!",
+              "निश्चित रूप से सर्वश्रेष्ठ विकल्प।",
+              "हर किसी को एक बार जरूर आना चाहिए।",
+              "पूरे अंक मेरी तरफ से! 💯",
+              "बेहद संतोषजनक अनुभव!",
+              "इस क्षेत्र की सबसे बढ़िया जगह।"
+            ],
+            closers4: [
+              "बहुत बढ़िया अनुभव, 4 स्टार!",
+              "अच्छा लगा, दोबारा जरूर आएंगे।",
+              "संतोषजनक और विश्वसनीय जगह।",
+              "एक बार जरूर ट्राई करें।",
+              "कुल मिलाकर बढ़िया अनुभव रहा।",
+              "क्वालिटी और सर्विस दोनों अच्छे हैं।"
+            ]
+          };
         }
         if (tone === 'family') {
-          return [
-            `आज अपने परिवार के साथ ${bizName} गए थे और सभी को यहाँ का माहौल बहुत पसंद आया। ${tag1} और ${tag2} की वजह से अनुभव बेहद सुखद रहा। ${nHi}परिवार के साथ जाने के लिए बेहतरीन जगह है।`,
-            `${bizName} एक बहुत ही सुरक्षित और फैमिली-फ्रेंडली जगह है। घर के सभी सदस्यों को ${tag1} और ${tag2} खूब पसंद आए। ${nHi}हम फिर जरूर आएंगे!`,
-            `परिवार के साथ समय बिताने के लिए ${bizName} शानदार विकल्प है। यहाँ का स्टाफ बहुत विनम्र है और ${tag1} भी लाजवाब था। ${nHi}सभी परिवारों को जरूर आना चाहिए!`,
-            `हम अक्सर अपने परिवार के साथ ${bizName} आते हैं और हर बार वही बेहतरीन क्वालिटी मिलती है। ${tag1} और ${tag2} हमेशा शानदार रहते हैं।${nHiEnd}`,
-            `बच्चों और बड़ों—सभी के लिए ${bizName} बहुत अच्छी जगह है। साफ-सफाई और ${tag1} ने सबका दिल जीत लिया। ${nHi}बेहद संतोषजनक अनुभव!`,
-            `अगर आप अपने परिवार के लिए एक अच्छी और भरोसेमंद जगह तलाश रहे हैं, तो ${bizName} जरूर जाएं। ${tag1} और ${tag2} दोनों बेहतरीन हैं।${nHiEnd}`
-          ];
+          return {
+            openers: [
+              (b) => `आज अपने परिवार के साथ ${b} गए थे और सभी को यहाँ का माहौल बहुत पसंद आया।`,
+              (b) => `${b} एक बहुत ही सुरक्षित, विनम्र और फैमिली-फ्रेंडली जगह है।`,
+              (b) => `परिवार के साथ समय बिताने के लिए ${b} एक शानदार विकल्प है।`,
+              (b) => `हम अक्सर अपने परिवार के साथ ${b} आते हैं और हर बार वही बेहतरीन क्वालिटी मिलती है।`,
+              (b) => `बच्चों से लेकर बड़ों तक—सभी के लिए ${b} बहुत अच्छी जगह है।`,
+              (b) => `अगर आप अपने परिवार के लिए एक अच्छी और भरोसेमंद जगह तलाश रहे हैं, तो ${b} जरूर जाएं।`,
+              (b) => `पूरे परिवार के साथ ${b} पर हमारा अनुभव बेहद सुखद और आरामदायक रहा।`,
+              (b) => `वीकेंड पर परिवार के साथ ${b} आना हमारे लिए बहुत अच्छा फैसला साबित हुआ।`,
+              (b) => `${b} का आत्मीय और साफ-सुथरा वातावरण घर के सभी सदस्यों को भा गया।`,
+              (b) => `परिवार संग जाने पर ${b} में हमेशा सम्मान और सुकून महसूस होता है।`,
+              (b) => `घर के सभी लोग ${b} के अनुभव से बेहद खुश होकर लौटे।`,
+              (b) => `एक शांत, भरोसेमंद और पारिवारिक माहौल के लिए ${b} बेजोड़ है।`
+            ],
+            tagSingle: [
+              (t) => `घर के सभी सदस्यों को खासतौर पर ${t.all} खूब पसंद आया।`,
+              (t) => `${t.all} की वजह से पूरे परिवार का अनुभव बेहद सुखद रहा।`,
+              (t) => `सबने यहाँ के ${t.all} की दिल से तारीफ की।`,
+              (t) => `${t.all} ने बच्चों और बड़ों दोनों का दिल जीत लिया।`,
+              (t) => `परिवार के लिए यहाँ का ${t.all} इसे सबसे खास बनाता है।`,
+              (t) => `यहाँ का ${t.all} हर बार की तरह भरोसेमंद और शानदार रहा।`
+            ],
+            tagMulti: [
+              (t) => `घर के सभी सदस्यों को ${t.all} खूब पसंद आए।`,
+              (t) => `${t.partA} की वजह से माहौल बेहद आरामदायक लगा और ${t.partB} ने सबका दिल जीत लिया।`,
+              (t) => `यहाँ का ${t.all} इसे परिवार के साथ आने के लिए आदर्श बनाता है।`,
+              (t) => `परिवार में सभी ने ${t.partA} की तारीफ की, साथ ही ${t.partB} भी बेहद शानदार रहे।`,
+              (t) => `चाहे ${t.partA} हो या ${t.partB}, हर चीज़ में अपनापन और गुणवत्ता दिखी।`,
+              (t) => `हमारे परिवार को सबसे ज्यादा ${t.all} पसंद आए।`,
+              (t) => `${t.partA} बेहद उत्तम था और ${t.partB} ने पूरे समय को और यादगार बना दिया।`,
+              (t) => `बड़ों को ${t.partA} अच्छा लगा और बाकी सभी ने ${t.partB} का पूरा आनंद लिया।`,
+              (t) => `एक ही जगह पर ${t.all} मिलना पारिवारिक विजिट को बहुत सुगम बना देता है।`,
+              (t) => `साफ-सफाई के साथ ${t.all} ने पूरे परिवार को संतुष्ट किया।`
+            ],
+            closers5: [
+              "परिवार के साथ जाने के लिए बेहतरीन जगह है—पूरे 5 स्टार! ⭐",
+              "हम अपने परिवार के साथ फिर जरूर आएंगे!",
+              "सभी परिवारों को एक बार जरूर विजिट करना चाहिए!",
+              "हमारे पूरे परिवार की ओर से 100% रेकमेंडेड!",
+              "हर उम्र के लोगों के लिए एकदम उपयुक्त और विश्वसनीय जगह है।",
+              "परिवार संग सुखद अनुभव के लिए दिल से धन्यवाद! 🌟",
+              "भरोसेमंद, सुरक्षित और पूरी तरह 5-स्टार लायक अनुभव!",
+              "अब यह हमारे परिवार की पसंदीदा जगह बन गई है।",
+              "परिवार के साथ अच्छा समय बिताने के लिए जरूर पधारें!",
+              "बेहद संतोषजनक और यादगार पारिवारिक अनुभव! 🙌"
+            ],
+            closers4: [
+              "परिवार के साथ बढ़िया समय बीता, 4 स्टार!",
+              "अच्छा और आरामदायक पारिवारिक माहौल है, जरूर जाएं।",
+              "घर के सभी लोगों को पसंद आया, आगे भी आएंगे।",
+              "परिवार के लिए एक अच्छी और भरोसेमंद जगह।",
+              "सुखद अनुभव रहा, सभी को पसंद आया।",
+              "परिवार संग जाने के लिए बढ़िया विकल्प है!"
+            ]
+          };
         }
-        // enthusiastic (Lively)
-        return [
-          `${bizName} पर आकर वाकई बहुत ही शानदार अनुभव रहा! ${catHindi} यहाँ का ${tag1} और ${tag2} सच में लाजवाब है। ${nHi}पूरे 5 स्टार! ✨`,
-          `वाह! ${bizName} की क्वालिटी और सर्विस ने दिल जीत लिया! ${tag1} एकदम बेहतरीन था और ${tag2} ने अनुभव को और खास बना दिया। ${nHi}जरूर पधारें! 🔥`,
-          `इस इलाके में ${bizName} जैसा बेहतरीन अनुभव कहीं और नहीं मिलता! ${catHindi} ${tag1} और ${tag2} दोनों कमाल के हैं। ${nHi}100% रेकमेंडेड! 💯`,
-          `${bizName} में आकर मन खुश हो गया! स्टाफ का व्यवहार बेहद विनम्र है और ${tag1} की क्वालिटी जबरदस्त है। ${nHi}${tag2} के लिए पूरे 5 स्टार! ⭐`,
-          `अद्भुत अनुभव रहा ${bizName} में! ${catHindi} खासतौर पर ${tag1} और ${tag2} बहुत पसंद आए। ${nHi}दोबारा जरूर आएंगे! 🙌`,
-          `${bizName} हर मामले में अव्वल है—बेहतरीन ${tag1}, शानदार ${tag2} और लाजवाब माहौल! ${nHi}एक बार जरूर विजिट करें! 🌟`
-        ];
+        // hindi enthusiastic (Lively)
+        return {
+          openers: [
+            (b) => `${b} पर आकर वाकई बहुत ही शानदार अनुभव रहा!`,
+            (b) => `वाह! ${b} की क्वालिटी और सर्विस ने दिल जीत लिया!`,
+            (b) => `इस इलाके में ${b} जैसा बेहतरीन अनुभव कहीं और नहीं मिलता!`,
+            (b) => `${b} में आकर मन सच में खुश हो गया!`,
+            (b) => `अद्भुत अनुभव रहा ${b} में—हर चीज़ उम्मीद से बढ़कर थी!`,
+            (b) => `${b} हर मामले में अव्वल और काबिले-तारीफ है!`,
+            (b) => `आज ${b} विजिट किया और पूरा अनुभव एकदम यादगार बन गया!`,
+            (b) => `बहुत समय बाद ${b} जैसी सच्ची क्वालिटी और शानदार सर्विस देखने को मिली!`,
+            (b) => `${b} का माहौल और प्रोफेशनलिज़्म दोनों ही लाजवाब हैं!`,
+            (b) => `बेहद प्रभावशाली अनुभव—${b} ने वाकई कमाल कर दिया!`,
+            (b) => `एकदम पैसा वसूल और बेहतरीन विजिट रहा ${b} में!`,
+            (b) => `${b} की तारीफ जितनी की जाए उतनी कम है!`
+          ],
+          tagSingle: [
+            (t) => `यहाँ का ${t.all} सच में लाजवाब था और पूरे अनुभव को खास बना दिया!`,
+            (t) => `खासतौर पर ${t.all} ने मुझे सबसे ज्यादा प्रभावित किया!`,
+            (t) => `इनका ${t.all} एकदम उच्च स्तर का है—दिल जीत लिया!`,
+            (t) => `${t.all} की क्वालिटी देखकर वाकई बहुत अच्छा लगा!`,
+            (t) => `जो चीज़ सबसे अलग लगी वह थी यहाँ का ${t.all}!`,
+            (t) => `${t.all} के लिए निस्संदेह पूरे 5 स्टार बनते हैं!`
+          ],
+          tagMulti: [
+            (t) => `यहाँ का ${t.all} सच में लाजवाब है और पूरे अनुभव को अगले स्तर पर ले जाता है!`,
+            (t) => `${t.partA} एकदम बेहतरीन था और ${t.partB} ने अनुभव को और भी खास बना दिया!`,
+            (t) => `खासतौर पर ${t.all} इतने शानदार लगे कि मन खुश हो गया!`,
+            (t) => `मुझे ${t.partA} बहुत पसंद आया और साथ में ${t.partB} भी कमाल का रहा!`,
+            (t) => `${t.partA} से लेकर ${t.partB} तक—हर चीज़ में बेहतरीन क्वालिटी दिखी!`,
+            (t) => `सबसे खास बातें रहीं ${t.all}, जिन्होंने इस विजिट को यादगार बना दिया!`,
+            (t) => `इनका ${t.partA} जबरदस्त है और ${t.partB} इसे बाकी सबसे अलग बनाता है!`,
+            (t) => `एक ही जगह पर ${t.all} मिलना कमाल की बात है, सब कुछ 10/10 था!`,
+            (t) => `${t.partA} ने दिल जीत लिया और ${t.partB} ने पूरे अनुभव में चार चाँद लगा दिए!`,
+            (t) => `${t.all}—सभी चीज़ें उम्मीद से कहीं बढ़कर और प्रशंसनीय रहीं!`
+          ],
+          closers5: [
+            "पूरे 5 स्टार—100% रेकमेंडेड! ✨",
+            "एक बार जरूर पधारें, बिल्कुल निराश नहीं होंगे! 🔥",
+            "दोबारा जरूर आएंगे—शानदार काम! 🙌",
+            "मेरी तरफ से पूरे 5 स्टार और ढेर सारी शुभकामनाएं! ⭐",
+            "इस इलाके की सबसे बेहतरीन जगह—जरूर विजिट करें! 💯",
+            "दोस्तों और परिचितों को भी जरूर सुझाव दूंगा! 🌟",
+            "10 में से 10 अंक—लाजवाब अनुभव!",
+            "पूरी टीम को दिल से बधाई और पूरे 5 स्टार! 👍",
+            "निश्चित रूप से मेरी पसंदीदा जगह बन गई है!",
+            "बेहद यादगार अनुभव—हर किसी को एक बार जरूर जाना चाहिए! ✨"
+          ],
+          closers4: [
+            "बहुत बढ़िया अनुभव रहा—मेरी तरफ से 4 स्टार! ⭐",
+            "काफी पसंद आया, आगे भी जरूर आऊंगा! 🙌",
+            "क्वालिटी और सर्विस दोनों से खुश हूँ—रेकमेंडेड!",
+            "अच्छा माहौल और बढ़िया अनुभव—एक बार जरूर जाएं! ✨",
+            "संतोषजनक विजिट रहा, दोस्तों को भी बताऊंगा!",
+            "पूरी टीम का प्रयास सराहनीय है—बढ़िया अनुभव! 👍"
+          ]
+        };
       }
 
       // English
       if (tone === 'concise') {
-        return [
-          `Great experience at ${bizName}. Loved the ${tag1} and ${tag2}.${nEnd} 5/5!`,
-          `${bizName} never disappoints. Top-notch ${tag1} and quick service.${nEnd} Recommended!`,
-          `Clean, reliable, and welcoming. ${bizName} stands out for ${tag1} and ${tag2}.${nEnd}`,
-          `Short and simple: ${bizName} is fantastic! Especially impressed by ${tag1}.${nEnd}`,
-          `Smooth visit to ${bizName}. ${tag1} and ${tag2} were both spot-on.${nEnd} Will return!`,
-          `Five stars for ${bizName}! Excellent ${tag1} and great overall value.${nEnd}`
-        ];
+        return {
+          openers: [
+            (b) => `Great experience at ${b}.`,
+            (b) => `${b} never disappoints.`,
+            (b) => `Clean, reliable, and welcoming—${b} delivers.`,
+            (b) => `Short and simple: ${b} is fantastic!`,
+            (b) => `Smooth, pleasant visit to ${b} today.`,
+            (b) => `Really impressed with ${b}.`,
+            (b) => `Stopped by ${b} and had a great time.`,
+            (b) => `${b} easily exceeded my expectations.`,
+            (b) => `Solid quality and great service at ${b}.`,
+            (b) => `Very happy with my visit to ${b}!`,
+            (b) => `Dependable and well-run—loved ${b}.`,
+            (b) => `${b} is definitely worth checking out.`
+          ],
+          tagSingle: [
+            (t) => `Especially loved the ${t.all}.`,
+            (t) => `The ${t.all} really stood out.`,
+            (t) => `Top-notch ${t.all} from start to finish.`,
+            (t) => `Their ${t.all} made the visit worthwhile.`,
+            (t) => `Big credit for the ${t.all}.`,
+            (t) => `Impressed most by the ${t.all}.`
+          ],
+          tagMulti: [
+            (t) => `Loved the ${t.all}.`,
+            (t) => `Standouts were ${t.all}.`,
+            (t) => `${t.partA} was spot-on, and ${t.partB} made it even better.`,
+            (t) => `They really nail ${t.all}.`,
+            (t) => `Impressed by both ${t.partA} and ${t.partB}.`,
+            (t) => `Everything from ${t.partA} to ${t.partB} hit the mark.`,
+            (t) => `Highlights for me: ${t.all}.`,
+            (t) => `Great ${t.partA}, plus the ${t.partB} was equally impressive.`,
+            (t) => `Couldn't ask for better ${t.all}.`,
+            (t) => `${t.all} all lived up to the hype.`
+          ],
+          closers5: [
+            "Easy 5/5!",
+            "Highly recommended!",
+            "Will definitely be back.",
+            "Worth every star! ⭐",
+            "10/10 visit!",
+            "Do yourself a favor and visit.",
+            "Top choice in the area.",
+            "Full five stars!",
+            "Glad I stopped by!",
+            "Count me as a regular now."
+          ],
+          closers4: [
+            "Solid 4/5 visit!",
+            "Really good overall—worth a stop.",
+            "Happy with the visit and would return.",
+            "Good quality and friendly vibe.",
+            "Recommended for a dependable visit.",
+            "Very pleasant experience overall!"
+          ]
+        };
       }
       if (tone === 'family') {
-        return [
-          `Visited ${bizName} with my family today and everyone had a wonderful time! The welcoming vibe along with ${tag1} and ${tag2} made it super comfortable. ${n}A truly family-friendly place!`,
-          `${bizName} is our go-to spot for family visits. The staff is warm and respectful, and everyone loved the ${tag1} and ${tag2}. ${n}Highly recommended for families!`,
-          `Had such a pleasant family outing at ${bizName}. Everything was clean, safe, and thoughtfully handled—especially ${tag1}. ${n}Great for all age groups!`,
-          `We regularly visit ${bizName} with our family and the quality is always consistent. ${tag1} and ${tag2} make every visit memorable. ${n}Warmly recommended!`,
-          `If you're looking for a dependable, family-friendly place, ${bizName} is an easy choice. Loved the ${tag1} and courteous service.${nEnd}`,
-          `Brought the whole family to ${bizName} and couldn't be happier. ${tag1} and ${tag2} impressed everyone from kids to elders. ${n}We'll definitely be back!`
-        ];
+        return {
+          openers: [
+            (b) => `Visited ${b} with my family today and everyone had a wonderful time!`,
+            (b) => `${b} is our go-to spot for relaxed, comfortable family visits.`,
+            (b) => `Had such a pleasant family outing at ${b}.`,
+            (b) => `We regularly visit ${b} with our family and the quality is always consistent.`,
+            (b) => `If you're looking for a dependable, family-friendly place, ${b} is an easy choice.`,
+            (b) => `Brought the whole family to ${b} and couldn't be happier with the experience.`,
+            (b) => `From kids to elders, everyone in our family felt right at home at ${b}.`,
+            (b) => `${b} offers the kind of warm, welcoming atmosphere families truly appreciate.`,
+            (b) => `Spent a lovely time with my parents and kids at ${b} today.`,
+            (b) => `Choosing ${b} for our family outing turned out to be the best decision.`,
+            (b) => `You can always count on ${b} for a safe, clean, and welcoming family visit.`,
+            (b) => `Our whole family left ${b} smiling and already talking about coming back.`
+          ],
+          tagSingle: [
+            (t) => `Everyone in the family especially appreciated the ${t.all}.`,
+            (t) => `The ${t.all} made the whole visit feel extra comfortable and thoughtful.`,
+            (t) => `What won over both kids and adults was definitely the ${t.all}.`,
+            (t) => `Their ${t.all} really makes family visits stress-free and enjoyable.`,
+            (t) => `We couldn't stop praising the ${t.all} on the way home.`,
+            (t) => `Standout ${t.all} gave everyone a genuinely great experience.`
+          ],
+          tagMulti: [
+            (t) => `Everyone loved the ${t.all}.`,
+            (t) => `The ${t.partA} kept everyone comfortable, and the ${t.partB} made the visit truly memorable.`,
+            (t) => `Having ${t.all} all in one place makes family outings effortless.`,
+            (t) => `Both kids and elders enjoyed the ${t.partA}, while the ${t.partB} impressed all of us.`,
+            (t) => `From ${t.partA} to ${t.partB}, every detail felt thoughtfully handled for families.`,
+            (t) => `The biggest highlights for our family were ${t.all}.`,
+            (t) => `We appreciated how consistent the ${t.partA} was, alongside the wonderful ${t.partB}.`,
+            (t) => `Their ${t.all} created such a warm and reassuring atmosphere for everyone.`,
+            (t) => `Parents loved the ${t.partA}, and the whole group was thrilled with the ${t.partB}.`,
+            (t) => `Everything—especially ${t.all}—made it an ideal family visit.`
+          ],
+          closers5: [
+            "Warmly recommended for families! ⭐",
+            "We'll definitely be coming back together soon!",
+            "Great for all age groups—full 5 stars!",
+            "A truly trustworthy, family-friendly gem!",
+            "Five stars from every single member of our family!",
+            "Already planning our next family visit here!",
+            "Hands down one of the best family spots around! 🌟",
+            "Highly recommend bringing your loved ones here!",
+            "Safe, welcoming, and worth every star!",
+            "Thank you for making our family outing so special! 🙌"
+          ],
+          closers4: [
+            "A really pleasant outing for the whole family—4 stars!",
+            "Everyone had a good time and we'd happily visit again.",
+            "Very comfortable and reliable for family visits.",
+            "Good choice when you want a relaxed family trip.",
+            "Nicely handled overall—recommended for families!",
+            "Our family enjoyed the visit and felt well taken care of."
+          ]
+        };
       }
-      // enthusiastic (Lively)
-      return [
-        `Had an absolute blast at ${bizName}! ${catEnglish} The ${tag1} and ${tag2} blew me away—easily a 5-star experience! ${n}Highly recommend checking them out! 🔥`,
-        `Five stars all the way for ${bizName}! Everything from ${tag1} to ${tag2} was top-notch and full of great energy. ${n}Can't wait to come back! ✨`,
-        `Hands down one of the best spots around! ${bizName} truly nails ${tag1} and ${tag2}. ${catEnglish} ${n}Worth every single star! 💯`,
-        `So glad I visited ${bizName} today! The team was super upbeat, and ${tag1} paired with ${tag2} made the whole visit unforgettable. ${n}Must-try! ⭐`,
-        `Phenomenal experience at ${bizName}! ${catEnglish} Special shoutout for the ${tag1} and ${tag2}. ${n}Easily my new favorite place! 🙌`,
-        `Loved every bit of my visit to ${bizName}! Super welcoming staff, standout ${tag1}, and impressive ${tag2}. ${n}Do yourself a favor and visit soon! 🌟`
-      ];
+      // English enthusiastic (Lively)
+      return {
+        openers: [
+          (b) => `Had an absolute blast visiting ${b}!`,
+          (b) => `Five-star energy all the way at ${b}!`,
+          (b) => `Hands down one of the best spots around—${b} really delivers!`,
+          (b) => `So glad I visited ${b} today—it completely made my day!`,
+          (b) => `Phenomenal experience at ${b} from the moment I walked in!`,
+          (b) => `Loved every single bit of my visit to ${b}!`,
+          (b) => `${b} seriously sets the bar high—what a standout experience!`,
+          (b) => `Just walked out of ${b} and had to leave a review right away!`,
+          (b) => `Couldn't be more impressed with ${b}—everything felt spot-on!`,
+          (b) => `${b} genuinely blew me away with how well everything is run!`,
+          (b) => `What a gem! ${b} exceeded every expectation I had.`,
+          (b) => `If you haven't visited ${b} yet, you're seriously missing out!`
+        ],
+        tagSingle: [
+          (t) => `The ${t.all} completely stole the show and made the visit unforgettable!`,
+          (t) => `Special shoutout for the ${t.all}—truly next-level!`,
+          (t) => `I was especially blown away by the ${t.all}!`,
+          (t) => `Their ${t.all} alone makes this place worth the trip!`,
+          (t) => `Everything felt great, with the ${t.all} really shining brightest!`,
+          (t) => `Massive props to the team for delivering such standout ${t.all}!`
+        ],
+        tagMulti: [
+          (t) => `The ${t.all} blew me away—every piece of the experience clicked!`,
+          (t) => `From ${t.partA} to ${t.partB}, everything felt top-notch and full of great energy!`,
+          (t) => `${t.partA} was already amazing, and the ${t.partB} took it to another level!`,
+          (t) => `Special shoutout for the ${t.all}—they genuinely nailed every single one!`,
+          (t) => `I loved the ${t.partA}, and pairing that with ${t.partB} made the visit unforgettable!`,
+          (t) => `Standout highlights were definitely ${t.all}!`,
+          (t) => `Rare to find a place that gets ${t.all} all so right at the same time!`,
+          (t) => `Super impressed by the ${t.partA}, while the ${t.partB} sealed the deal!`,
+          (t) => `Between ${t.partA} and ${t.partB}, you can tell this team really cares about excellence!`,
+          (t) => `They crushed it with ${t.all}—not a single weak spot!`
+        ],
+        closers5: [
+          "Highly recommend checking them out! 🔥",
+          "Can't wait to come back again soon! ✨",
+          "Worth every single one of these 5 stars! 💯",
+          "Easily my new favorite spot—must-try! ⭐",
+          "Do yourself a favor and visit soon! 🌟",
+          "10/10 experience—will be telling all my friends! 🙌",
+          "Big kudos to the whole team for keeping standards so high!",
+          "Already looking forward to my next visit! ✨",
+          "Full 5 stars without a second thought! 🔥",
+          "Keep up the amazing work—truly top-tier! 👍"
+        ],
+        closers4: [
+          "Really great experience overall—solid 4 stars! ⭐",
+          "Super happy with the visit and definitely coming back! 🙌",
+          "Great vibe and quality—well worth checking out! ✨",
+          "Really enjoyed my time here, warmly recommended!",
+          "Impressive effort from the team—glad I visited! 👍",
+          "Definitely worth a stop if you're in the area!"
+        ]
+      };
+    }
+
+    function composeSingleReview(lang, tone, recipe, ctx) {
+      const bank = getReviewComponentBank(lang, tone);
+      const catLines = getCategoryInsights(ctx.catKey, lang);
+      const closers = ctx.rating >= 5 ? bank.closers5 : bank.closers4;
+
+      const openerFn = bank.openers[recipe.openerIdx % bank.openers.length];
+      const opener = openerFn(ctx.bizName);
+
+      const rotatedTags = rotateTagsForOption(ctx.activeTags, recipe.tagShift);
+      const tagData = splitTagsBalanced(rotatedTags, lang);
+      const clausePool = tagData.count <= 1 ? bank.tagSingle : bank.tagMulti;
+      const clauseFn = clausePool[recipe.clauseIdx % clausePool.length];
+      const tagSentence = clauseFn(tagData);
+
+      const catSentence = (tone !== 'concise' && recipe.includeCat)
+        ? catLines[recipe.catIdx % catLines.length]
+        : "";
+
+      const noteSentence = formatCustomNote(ctx.note, lang, recipe.noteStyle);
+      const closer = closers[recipe.closerIdx % closers.length];
+
+      const parts = [opener, tagSentence];
+      if (catSentence) parts.push(catSentence);
+      if (noteSentence) parts.push(noteSentence);
+      parts.push(closer);
+
+      return parts.join(' ').replace(/\s+/g, ' ').trim();
+    }
+
+    function buildFreshRecipes(lang, tone, catKey, rating, isSingleTag, count = 3) {
+      const bank = getReviewComponentBank(lang, tone);
+      const catLines = getCategoryInsights(catKey, lang);
+      const closers = rating >= 5 ? bank.closers5 : bank.closers4;
+      const clausePool = isSingleTag ? bank.tagSingle : bank.tagMulti;
+
+      const openerIds = pickDistinctIndices(bank.openers.length, count, recentOpenerIds);
+      const clauseIds = pickDistinctIndices(clausePool.length, count, recentClauseIds);
+      const closerIds = pickDistinctIndices(closers.length, count, recentCloserIds);
+      const catIds = pickDistinctIndices(catLines.length, count, []);
+
+      recentOpenerIds = [...recentOpenerIds, ...openerIds].slice(-Math.max(bank.openers.length - count, count));
+      recentClauseIds = [...recentClauseIds, ...clauseIds].slice(-Math.max(clausePool.length - count, count));
+      recentCloserIds = [...recentCloserIds, ...closerIds].slice(-Math.max(closers.length - count, count));
+
+      return Array.from({ length: count }, (_, idx) => ({
+        openerIdx: openerIds[idx],
+        clauseIdx: clauseIds[idx],
+        closerIdx: closerIds[idx],
+        catIdx: catIds[idx % catIds.length],
+        includeCat: tone !== 'concise' && (idx !== 2 || Math.random() > 0.35),
+        tagShift: (draftVariationIndex + idx) % 12,
+        noteStyle: (draftVariationIndex + idx) % 4
+      }));
     }
 
     function generateAIDrafts(isRefresh = false) {
@@ -1416,110 +2580,79 @@
       const customNoteEl = document.getElementById('funnel-custom-note');
       const customNote = customNoteEl ? customNoteEl.value.trim() : "";
 
-      const activeTags = currentSelectedTags.length > 0 
-        ? currentSelectedTags 
-        : (client.tags && client.tags.length > 0 ? client.tags.slice(0, 2) : ["Great Quality", "Helpful Staff"]);
+      const allClientTags = (client.tags && client.tags.length > 0)
+        ? client.tags
+        : getDefaultTagsForCategory(client.category, client.name);
 
-      const tag1 = activeTags[0] || "Top Quality";
-      const tag2 = activeTags[1] || activeTags[0] || "Polite Service";
+      let activeTags;
+      if (currentSelectedTags.length > 0) {
+        activeTags = [...currentSelectedTags];
+      } else {
+        const autoCount = Math.min(3, allClientTags.length);
+        const startOffset = (draftVariationIndex * 2) % Math.max(allClientTags.length, 1);
+        activeTags = rotateTagsForOption(allClientTags, startOffset).slice(0, autoCount);
+      }
+
       const bizName = client.name;
       const catKey = detectSmartCategory(client.category, client.name);
-
-      const catDetails = {
-        gym: {
-          hinglish: "Machines super smooth hain aur workout floor bilkul clean rehta hai.",
-          english: "The equipment is well-maintained and the workout energy is motivating.",
-          hindi: "यहाँ की मशीनें आधुनिक हैं और वर्कआउट का माहौल बहुत ऊर्जावान है।"
-        },
-        bakery: {
-          hinglish: "Har cheez bilkul fresh aur delicious milti hai.",
-          english: "Everything tastes freshly baked and full of flavor.",
-          hindi: "यहाँ के सभी आइटम एकदम ताज़ा और स्वादिष्ट हैं।"
-        },
-        restaurant: {
-          hinglish: "Khana aur ambience dono hi kamaal ke hain.",
-          english: "The flavors and dining ambiance are truly memorable.",
-          hindi: "यहाँ का स्वाद और माहौल दोनों ही लाजवाब हैं।"
-        },
-        salon: {
-          hinglish: "Stylists bohot skilled hain aur hygiene ka pura dhyaan rakha jata hai.",
-          english: "The stylists are super skilled and the vibe is relaxing.",
-          hindi: "यहाँ के स्टाइलिस्ट बेहद अनुभवी हैं और साफ-सफाई का पूरा ध्यान रखा जाता है।"
-        },
-        clinic: {
-          hinglish: "Doctor aur staff bohot caring hain aur hygiene spotless hai.",
-          english: "The doctors and staff are attentive, gentle, and thorough.",
-          hindi: "डॉक्टर और स्टाफ बहुत सहयोगी हैं तथा साफ-सफाई उत्कृष्ट है।"
-        },
-        retail: {
-          hinglish: "Collection zabardast hai aur billing bhi super fast hai.",
-          english: "Great selection, fair pricing, and super helpful staff.",
-          hindi: "यहाँ बढ़िया कलेक्शन, सही दाम और तेज सर्विस मिलती है।"
-        },
-        hospitality: {
-          hinglish: "Stay aur hospitality dono hi bohot comfortable aur memorable the.",
-          english: "The hospitality and comfort made our trip truly memorable.",
-          hindi: "यहाँ की मेहमाननवाज़ी और सुविधाएँ बेहद आरामदायक और यादगार रहीं।"
-        },
-        education: {
-          hinglish: "Teachers bohot supportive hain aur concepts bilkul clear samjhate hain.",
-          english: "The mentors explain every concept clearly and give genuine guidance.",
-          hindi: "यहाँ के शिक्षक बेहद सहयोगी हैं और हर विषय बहुत सरल तरीके से समझाते हैं।"
-        },
-        realestate: {
-          hinglish: "Dealing bilkul transparent rahi aur har step par proper guidance mili.",
-          english: "The entire property process was transparent, smooth, and stress-free.",
-          hindi: "पूरी प्रॉपर्टी प्रक्रिया बेहद पारदर्शी, आसान और भरोसेमंद रही।"
-        },
-        professional: {
-          hinglish: "Kaam bilkul time par aur professional tareeke se complete hua.",
-          english: "The team is knowledgeable, responsive, and delivers on time.",
-          hindi: "टीम बेहद अनुभवी है और समय पर सटीक समाधान देती है।"
-        },
-        events: {
-          hinglish: "Arrangement aur decor dono hi next-level the, sab guests khush ho gaye.",
-          english: "The planning, decor, and execution made the whole event unforgettable.",
-          hindi: "यहाँ की व्यवस्था और सजावट शानदार थी, जिसने पूरे कार्यक्रम को यादगार बना दिया।"
-        },
-        petcare: {
-          hinglish: "Pets ka bilkul pyaar aur hygiene ke saath dhyaan rakha jata hai.",
-          english: "They treat pets with genuine love, patience, and spotless hygiene.",
-          hindi: "यहाँ पालतू जानवरों की देखभाल पूरे प्यार और साफ-सफाई के साथ की जाती है।"
-        },
-        general: {
-          hinglish: "Quality aur hospitality dono hi top class hain.",
-          english: "The attention to quality and customer care really shines.",
-          hindi: "यहाँ की क्वालिटी और मेहमाननवाज़ी दोनों ही शानदार हैं।"
-        }
-      };
-
-      const cd = catDetails[catKey] || catDetails.general;
+      const rating = selectedStar || 5;
+      const isSingleTag = activeTags.length <= 1;
 
       if (isRefresh) {
-        draftVariationIndex += 2;
+        draftVariationIndex += 1;
         const refreshIcon = document.getElementById('refresh-ai-icon');
         if (refreshIcon) {
-          refreshIcon.style.transform = `rotate(${draftVariationIndex * 180}deg)`;
+          refreshIcon.style.transform = `rotate(${draftVariationIndex * 360}deg)`;
         }
       }
 
-      const pool = buildReviewPool(selectedLang, selectedTone, {
-        bizName,
-        tag1,
-        tag2,
-        note: customNote,
-        noteHi: customNote,
-        catHinglish: cd.hinglish,
-        catEnglish: cd.english,
-        catHindi: cd.hindi
-      });
+      const needNewRecipes = isRefresh || currentDraftRecipes.length !== 3;
+      if (needNewRecipes) {
+        let bestRecipes = null;
+        for (let attempt = 0; attempt < 5; attempt++) {
+          const candidateRecipes = buildFreshRecipes(selectedLang, selectedTone, catKey, rating, isSingleTag, 3);
+          const candidateTexts = candidateRecipes.map(r =>
+            composeSingleReview(selectedLang, selectedTone, r, {
+              bizName,
+              activeTags,
+              note: customNote,
+              catKey,
+              rating
+            })
+          );
+          const allUnique = new Set(candidateTexts).size === 3 &&
+            candidateTexts.every(txt => !recentReviewFingerprints.includes(txt));
+          bestRecipes = candidateRecipes;
+          if (allUnique) break;
+        }
+        currentDraftRecipes = bestRecipes;
+      }
 
-      const idx1 = draftVariationIndex % pool.length;
-      const idx2 = (draftVariationIndex + 1) % pool.length;
-      const draft1 = pool[idx1];
-      const draft2 = pool[idx2];
+      const drafts = currentDraftRecipes.map(r =>
+        composeSingleReview(selectedLang, selectedTone, r, {
+          bizName,
+          activeTags,
+          note: customNote,
+          catKey,
+          rating
+        })
+      );
 
-      currentGeneratedDrafts = [draft1, draft2];
+      if (needNewRecipes) {
+        recentReviewFingerprints = [...recentReviewFingerprints, ...drafts].slice(-45);
+        saveLastScanState(client.id, {
+          lastLang: selectedLang,
+          lastTone: selectedTone,
+          lastChipOrder: [...currentShuffledFunnelTags],
+          lastSelectedTags: [...currentSelectedTags],
+          lastDrafts: [...recentReviewFingerprints.slice(-12)],
+          lastOpenerIds: [...recentOpenerIds.slice(-6)],
+          lastClauseIds: [...recentClauseIds.slice(-6)],
+          lastCloserIds: [...recentCloserIds.slice(-6)]
+        });
+      }
+
+      currentGeneratedDrafts = drafts;
 
       const toneLabels = {
         enthusiastic: "Lively",
@@ -1527,28 +2660,27 @@
         family: "Family"
       };
       const toneBadge = toneLabels[selectedTone] || "Lively";
+      const tagSummaryLabel = currentSelectedTags.length > 0
+        ? `${currentSelectedTags.length} highlight${currentSelectedTags.length > 1 ? 's' : ''} included`
+        : `${activeTags.length} highlights`;
 
-      container.innerHTML = `
-        <div class="bg-slate-900 border border-indigo-500/30 hover:border-indigo-500 rounded-xl p-3 space-y-2 cursor-pointer transition transform hover:-translate-y-0.5 group" onclick="selectReviewAndRedirect(0)">
+      container.innerHTML = drafts.map((draftText, idx) => `
+        <div class="bg-slate-900 border ${idx === 0 ? 'border-indigo-500/40' : 'border-slate-700/80'} hover:border-indigo-500 rounded-xl p-3 space-y-2 cursor-pointer transition transform hover:-translate-y-0.5 group" onclick="selectReviewAndRedirect(${idx})">
           <div class="flex items-center justify-between text-[11px] text-indigo-300 font-semibold">
-            <span class="flex items-center gap-1.5"><i data-lucide="sparkles" class="w-3.5 h-3.5 text-amber-400"></i> ${toneBadge} • Option 1</span>
+            <span class="flex items-center gap-1.5">
+              <i data-lucide="sparkles" class="w-3.5 h-3.5 text-amber-400"></i>
+              ${toneBadge} • Option ${idx + 1}
+              <span class="text-[10px] font-normal text-slate-400">(${tagSummaryLabel})</span>
+            </span>
             <span class="group-hover:text-emerald-400 flex items-center gap-1"><i data-lucide="copy" class="w-3 h-3"></i> Copy & Open</span>
           </div>
-          <p class="text-xs text-slate-300 leading-relaxed font-normal">${escapeHtml(draft1)}</p>
+          <p class="text-xs text-slate-300 leading-relaxed font-normal">${escapeHtml(draftText)}</p>
         </div>
-
-        <div class="bg-slate-900 border border-slate-700/80 hover:border-indigo-500 rounded-xl p-3 space-y-2 cursor-pointer transition transform hover:-translate-y-0.5 group" onclick="selectReviewAndRedirect(1)">
-          <div class="flex items-center justify-between text-[11px] text-indigo-300 font-semibold">
-            <span class="flex items-center gap-1.5"><i data-lucide="sparkles" class="w-3.5 h-3.5 text-amber-400"></i> ${toneBadge} • Option 2</span>
-            <span class="group-hover:text-emerald-400 flex items-center gap-1"><i data-lucide="copy" class="w-3 h-3"></i> Copy & Open</span>
-          </div>
-          <p class="text-xs text-slate-300 leading-relaxed font-normal">${escapeHtml(draft2)}</p>
-        </div>
-      `;
-      lucide.createIcons();
+      `).join('');
+      renderLucideIcons();
 
       if (isRefresh) {
-        showToast("Fresh AI reviews generated!", "sparkles");
+        showToast("3 fresh AI reviews generated!", "sparkles");
       }
     }
 
@@ -1649,7 +2781,7 @@
       }
 
       renderRealQRCode(targetUrl);
-      lucide.createIcons();
+      renderLucideIcons();
     }
 
     function renderRealQRCode(textToEncode) {
@@ -1754,6 +2886,241 @@
       switchTab('funnel');
     }
 
+    function renderBrandingUI(client) {
+      if (!client) return;
+      const initial = (client.name || 'B').trim().charAt(0).toUpperCase();
+      const logoUrl = (client.logoUrl || '').trim();
+      const bannerUrl = (client.bannerUrl || '').trim();
+      const bannerOpacity = Math.min(100, Math.max(15, Number(client.bannerOpacity ?? 35)));
+
+      // Funnel Dynamic Business Logo (replaces default initial icon)
+      const funnelLogoImg = document.getElementById('funnel-logo-img');
+      const funnelInitial = document.getElementById('funnel-avatar-initial');
+      if (funnelInitial) funnelInitial.textContent = initial;
+      if (funnelLogoImg && funnelInitial) {
+        if (logoUrl) {
+          funnelLogoImg.src = logoUrl;
+          funnelLogoImg.alt = `${client.name} Logo`;
+          funnelLogoImg.classList.remove('hidden');
+          funnelInitial.classList.add('hidden');
+        } else {
+          funnelLogoImg.removeAttribute('src');
+          funnelLogoImg.classList.add('hidden');
+          funnelInitial.classList.remove('hidden');
+        }
+      }
+
+      // Admin Hub Avatar Sync
+      const activeAvatar = document.getElementById('active-biz-avatar');
+      if (activeAvatar) {
+        if (logoUrl) {
+          activeAvatar.innerHTML = `<img src="${escapeHtml(logoUrl)}" alt="${escapeHtml(client.name)}" onerror="this.parentElement.textContent='${escapeHtml(initial)}'" class="w-full h-full object-contain bg-white p-1" />`;
+        } else {
+          activeAvatar.textContent = initial;
+        }
+      }
+
+      // Funnel Customizable Banner Background (15% Semi-Transparent up to 100% Full Clear)
+      const funnelBannerImg = document.getElementById('funnel-banner-img');
+      const funnelBannerScrim = document.getElementById('funnel-banner-scrim');
+      const funnelBannerGlow = document.getElementById('funnel-banner-glow');
+      const funnelBizTitle = document.getElementById('funnel-biz-title');
+      if (funnelBannerImg) {
+        if (bannerUrl) {
+          funnelBannerImg.src = bannerUrl;
+          funnelBannerImg.style.opacity = String(bannerOpacity / 100);
+          funnelBannerImg.classList.remove('hidden');
+
+          const scrimAlpha = bannerOpacity >= 100 ? 0 : Math.max(0, (100 - bannerOpacity) / 85);
+          if (funnelBannerScrim) funnelBannerScrim.style.opacity = String(scrimAlpha.toFixed(2));
+          if (funnelBannerGlow) funnelBannerGlow.style.opacity = bannerOpacity >= 100 ? '0' : String(((100 - bannerOpacity) / 100).toFixed(2));
+          if (funnelBizTitle) {
+            funnelBizTitle.classList.toggle('bg-slate-950/65', bannerOpacity >= 75);
+            funnelBizTitle.classList.toggle('backdrop-blur-sm', bannerOpacity >= 75);
+            funnelBizTitle.classList.toggle('rounded-xl', bannerOpacity >= 75);
+            funnelBizTitle.classList.toggle('py-0.5', bannerOpacity >= 75);
+            funnelBizTitle.classList.toggle('px-3.5', bannerOpacity >= 75);
+          }
+        } else {
+          funnelBannerImg.removeAttribute('src');
+          funnelBannerImg.classList.add('hidden');
+          if (funnelBannerScrim) funnelBannerScrim.style.opacity = '1';
+          if (funnelBannerGlow) funnelBannerGlow.style.opacity = '1';
+          if (funnelBizTitle) {
+            funnelBizTitle.classList.remove('bg-slate-950/65', 'backdrop-blur-sm', 'rounded-xl', 'py-0.5', 'px-3.5');
+          }
+        }
+      }
+
+      // Admin Controls Sync
+      const opacityLabel = document.getElementById('admin-banner-opacity-val');
+      if (opacityLabel) opacityLabel.textContent = `${bannerOpacity}%`;
+
+      const fullClearBtn = document.getElementById('btn-banner-full-clear');
+      if (fullClearBtn) {
+        if (bannerOpacity === 100) {
+          fullClearBtn.className = "px-2 py-0.5 rounded-md text-[10px] font-bold border border-emerald-400 bg-emerald-600 text-white shadow-sm transition";
+        } else {
+          fullClearBtn.className = "px-2 py-0.5 rounded-md text-[10px] font-semibold border border-emerald-500/30 bg-emerald-500/10 text-emerald-300 hover:bg-emerald-500/25 transition";
+        }
+      }
+
+      const clearLogoBtn = document.getElementById('btn-clear-logo');
+      if (clearLogoBtn) clearLogoBtn.classList.toggle('hidden', !logoUrl);
+
+      const clearBannerBtn = document.getElementById('btn-clear-banner');
+      if (clearBannerBtn) clearBannerBtn.classList.toggle('hidden', !bannerUrl);
+    }
+
+    function setBannerFullClear() {
+      const client = clients[currentClientId];
+      if (!client) return;
+      client.bannerOpacity = 100;
+      const slider = document.getElementById('admin-banner-opacity');
+      if (slider) slider.value = '100';
+      renderBrandingUI(client);
+      saveAllClients();
+      showToast("Banner set to 100% full clear visibility!", "sparkles");
+    }
+
+    const MAX_LOGO_UPLOAD_BYTES = 300 * 1024;   // 300 KB
+    const MAX_IMAGE_UPLOAD_BYTES = 500 * 1024;  // 500 KB
+    const ALLOWED_IMAGE_MIME_TYPES = ['image/png', 'image/jpeg', 'image/webp'];
+    const ALLOWED_IMAGE_EXTENSIONS = /\.(png|jpe?g|webp)$/i;
+
+    function formatUploadFileSize(bytes) {
+      if (bytes >= 1024 * 1024) {
+        return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+      }
+      return `${Math.max(1, Math.ceil(bytes / 1024))} KB`;
+    }
+
+    function setUploadInlineError(type, message) {
+      const errEl = document.getElementById(type === 'logo' ? 'admin-logo-error' : 'admin-banner-error');
+      if (!errEl) return;
+      if (message) {
+        errEl.textContent = message;
+        errEl.classList.remove('hidden');
+      } else {
+        errEl.textContent = '';
+        errEl.classList.add('hidden');
+      }
+    }
+
+    function validateImageUpload(file, type) {
+      if (!file) return { valid: false, message: 'No file selected.' };
+
+      const mime = (file.type || '').toLowerCase();
+      const name = file.name || '';
+      const hasAllowedMime = mime ? ALLOWED_IMAGE_MIME_TYPES.includes(mime) : false;
+      const hasAllowedExt = ALLOWED_IMAGE_EXTENSIONS.test(name);
+
+      if (!hasAllowedMime || (name && !hasAllowedExt)) {
+        return {
+          valid: false,
+          message: `Unsupported format${mime ? ` (${mime})` : ''}! Only PNG, JPG, and WEBP images are allowed.`
+        };
+      }
+
+      const isLogo = type === 'logo';
+      const maxBytes = isLogo ? MAX_LOGO_UPLOAD_BYTES : MAX_IMAGE_UPLOAD_BYTES;
+      if (file.size > maxBytes) {
+        const sizeLabel = formatUploadFileSize(file.size);
+        const targetLabel = isLogo ? '300 KB for logos' : '500 KB for photos';
+        return {
+          valid: false,
+          message: `Image too heavy (${sizeLabel})! Maximum allowed size is ${targetLabel} (300 KB for logos / 500 KB for photos). Please compress or choose a smaller image.`
+        };
+      }
+
+      return { valid: true, message: '' };
+    }
+
+    function handleBrandingFileUpload(inputEl, type) {
+      const file = inputEl && inputEl.files && inputEl.files[0];
+      const client = clients[currentClientId];
+      if (!file || !client) return;
+
+      // STRICT PRE-READ VALIDATION: reject oversized or unsupported files before FileReader/base64/preview/localStorage
+      const validation = validateImageUpload(file, type);
+      if (!validation.valid) {
+        inputEl.value = '';
+        setUploadInlineError(type, validation.message);
+        showToast(validation.message, 'alert-triangle', true);
+        return;
+      }
+
+      setUploadInlineError(type, '');
+
+      const reader = new FileReader();
+      reader.onload = (event) => {
+        const img = new Image();
+        img.onload = () => {
+          const maxDim = type === 'logo' ? 256 : 960;
+          let width = img.width;
+          let height = img.height;
+          if (width > maxDim || height > maxDim) {
+            if (width >= height) {
+              height = Math.round((height * maxDim) / width);
+              width = maxDim;
+            } else {
+              width = Math.round((width * maxDim) / height);
+              height = maxDim;
+            }
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext('2d');
+          if (ctx) {
+            ctx.drawImage(img, 0, 0, width, height);
+            const mime = type === 'logo' ? 'image/png' : 'image/jpeg';
+            const dataUrl = canvas.toDataURL(mime, type === 'logo' ? 0.92 : 0.78);
+            if (type === 'logo') {
+              client.logoUrl = dataUrl;
+              const el = document.getElementById('admin-logo-url');
+              if (el) el.value = dataUrl;
+            } else {
+              client.bannerUrl = dataUrl;
+              const el = document.getElementById('admin-banner-url');
+              if (el) el.value = dataUrl;
+            }
+            renderBrandingUI(client);
+            saveAllClients();
+            showToast(type === 'logo' ? "Business logo updated!" : "Header banner updated!", "image");
+          }
+          inputEl.value = '';
+        };
+        img.onerror = () => {
+          inputEl.value = '';
+          const msg = "Could not read image file. Please choose a valid PNG, JPG, or WEBP image.";
+          setUploadInlineError(type, msg);
+          showToast(msg, 'alert-triangle', true);
+        };
+        img.src = String(event.target.result || '');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function clearBrandingImage(type) {
+      const client = clients[currentClientId];
+      if (!client) return;
+      setUploadInlineError(type, '');
+      if (type === 'logo') {
+        client.logoUrl = '';
+        const el = document.getElementById('admin-logo-url');
+        if (el) el.value = '';
+        showToast("Business logo removed.", "trash-2");
+      } else {
+        client.bannerUrl = '';
+        const el = document.getElementById('admin-banner-url');
+        if (el) el.value = '';
+        showToast("Header banner removed.", "trash-2");
+      }
+      renderBrandingUI(client);
+      saveAllClients();
+    }
+
     function handleClientFieldEdit() {
       const client = clients[currentClientId];
       if (!client) return;
@@ -1763,24 +3130,24 @@
       const web3KeyInput = document.getElementById('admin-web3-key');
       const googleInput = document.getElementById('admin-google-url');
       const shieldInput = document.getElementById('admin-shield-toggle');
+      const logoInput = document.getElementById('admin-logo-url');
+      const bannerInput = document.getElementById('admin-banner-url');
+      const bannerOpacityInput = document.getElementById('admin-banner-opacity');
 
       if (nameInput) client.name = nameInput.value.trim();
       if (emailInput) client.email = emailInput.value.trim();
       if (web3KeyInput) client.web3formsKey = web3KeyInput.value.trim();
       if (googleInput) client.googleUrl = googleInput.value.trim();
       if (shieldInput) client.shieldEnabled = shieldInput.checked;
+      if (logoInput) client.logoUrl = logoInput.value.trim();
+      if (bannerInput) client.bannerUrl = bannerInput.value.trim();
+      if (bannerOpacityInput) client.bannerOpacity = Number(bannerOpacityInput.value) || 35;
 
       const titleDisplay = document.getElementById('active-biz-title-display');
       if (titleDisplay && client.name) titleDisplay.textContent = client.name;
 
-      const avatarDisplay = document.getElementById('active-biz-avatar');
-      if (avatarDisplay && client.name) avatarDisplay.textContent = client.name.charAt(0);
-
       const funnelBizTitle = document.getElementById('funnel-biz-title');
       if (funnelBizTitle && client.name) funnelBizTitle.textContent = client.name;
-
-      const funnelAvatar = document.getElementById('funnel-avatar-initial');
-      if (funnelAvatar && client.name) funnelAvatar.textContent = client.name.charAt(0);
 
       const standeeBiz = document.getElementById('standee-preview-biz');
       if (standeeBiz && client.name) standeeBiz.textContent = client.name;
@@ -1788,6 +3155,7 @@
       const emailLabel = document.getElementById('complaint-inbox-email-label');
       if (emailLabel && client.email) emailLabel.textContent = client.email;
 
+      renderBrandingUI(client);
       saveAllClients();
     }
 
@@ -1841,6 +3209,9 @@
         email,
         web3formsKey: "",
         googleUrl,
+        logoUrl: "",
+        bannerUrl: "",
+        bannerOpacity: 35,
         shieldEnabled: true,
         tags: getDefaultTagsForCategory(category, name),
         footer: `Counter #1 • ${name}`,
@@ -1984,7 +3355,7 @@
           </div>
         </div>
       `).join('');
-      lucide.createIcons();
+      renderLucideIcons();
     }
 
     function resolveComplaint(id) {
@@ -2015,10 +3386,12 @@
         updateDynamicQRTabUI();
       }
 
-      lucide.createIcons();
+      renderLucideIcons();
     }
 
-    function showToast(msg, iconName = "check-circle2") {
+    let toastHideTimer = null;
+
+    function showToast(msg, iconName = "check-circle2", isError = false) {
       const toast = document.getElementById('toast');
       const toastMsg = document.getElementById('toast-msg');
       const toastIcon = document.getElementById('toast-icon');
@@ -2026,15 +3399,23 @@
       if (!toast || !toastMsg) return;
 
       toastMsg.textContent = msg;
+      toast.classList.toggle('bg-rose-950', isError);
+      toast.classList.toggle('border-rose-500/60', isError);
+      toast.classList.toggle('bg-slate-800', !isError);
+      toast.classList.toggle('border-slate-700', !isError);
+
       if (toastIcon) {
         toastIcon.setAttribute('data-lucide', iconName);
+        toastIcon.classList.toggle('text-rose-400', isError);
+        toastIcon.classList.toggle('text-emerald-400', !isError);
       }
-      lucide.createIcons();
+      renderLucideIcons();
 
+      if (toastHideTimer) clearTimeout(toastHideTimer);
       toast.classList.remove('translate-y-20', 'opacity-0', 'pointer-events-none');
-      setTimeout(() => {
+      toastHideTimer = setTimeout(() => {
         toast.classList.add('translate-y-20', 'opacity-0', 'pointer-events-none');
-      }, 2500);
+      }, isError ? 5000 : 2500);
     }
   </script>
 </body>
